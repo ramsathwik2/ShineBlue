@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShineBlue — Contact</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;}
+body{background:#0a1628;color:white;overflow-x:hidden;cursor:default;}
+#progress{position:fixed;top:0;left:0;width:0;height:2px;background:rgba(0,180,255,0.4);z-index:20;transition:width 0.1s linear;}
+#mouseGlow{position:fixed;width:500px;height:500px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,180,255,0.06),transparent 70%);transform:translate(-50%,-50%);opacity:0;transition:opacity 0.6s;}
+#mouseGlow.show{opacity:1;}
+.bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,180,255,0.10),transparent 60%),radial-gradient(circle at 80% 80%,rgba(120,80,255,0.06),transparent 50%);z-index:0;transition:background 0.8s;}
+#net{position:fixed;inset:0;z-index:0;opacity:0.30;pointer-events:none;}
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:88%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:999px;backdrop-filter:blur(22px);z-index:10;}
+.nav a{color:white;text-decoration:none;opacity:0.7;margin:0 10px;font-size:13px;cursor:pointer;transition:0.3s;}
+.nav a:hover{opacity:1;}
+.section{padding:100px 10% 120px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1);position:relative;z-index:2;}
+.section.show{opacity:1;transform:translateY(0);}
+.hero{min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:0 10%;padding-top:80px;opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1);}
+.hero.show{opacity:1;transform:translateY(0);}
+h1{font-size:52px;font-weight:500;letter-spacing:-1px;max-width:700px;line-height:1.2;}
+.hero-sub{margin-top:20px;max-width:580px;opacity:0.65;line-height:1.7;font-size:15px;}
+.label{font-size:11px;letter-spacing:2px;opacity:0.4;margin-bottom:16px;}
+.title{font-size:38px;font-weight:500;max-width:700px;line-height:1.2;}
+.text{margin-top:20px;max-width:600px;opacity:0.65;line-height:1.8;font-size:15px;}
+.sys-badge{position:absolute;right:0;top:120px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(12px);text-align:right;min-width:100px;}
+.sys-badge-label{font-size:9px;opacity:0.35;letter-spacing:1px;margin-bottom:2px;}
+.sys-badge-val{font-size:20px;font-weight:500;letter-spacing:-0.5px;color:rgba(0,180,255,0.8);}
+.sys-badge-sub{font-size:10px;opacity:0.4;margin-top:2px;}
+
+/* Form */
+.form-wrap{max-width:600px;margin-top:28px;}
+.form-row{margin-bottom:18px;}
+.form-row label{display:block;font-size:10px;opacity:0.35;letter-spacing:1px;margin-bottom:5px;}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.10);border-radius:8px;color:white;font-size:13px;outline:none;transition:0.3s;font-family:Inter,sans-serif;}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:rgba(0,180,255,0.3);background:rgba(0,180,255,0.04);}
+.form-row textarea{min-height:70px;resize:vertical;}
+.form-row select option{background:#0f1e36;color:white;}
+
+.form-divider{font-size:12px;font-weight:500;padding:12px 0 8px;opacity:0.6;letter-spacing:0.5px;}
+
+/* Services grid */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.svc-opt{padding:12px 14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:8px;cursor:pointer;transition:0.3s;text-align:center;font-size:12px;opacity:0.6;}
+.svc-opt:hover{background:rgba(0,180,255,0.04);border-color:rgba(0,180,255,0.15);opacity:0.9;}
+.svc-opt.sel{background:rgba(0,180,255,0.08);border-color:rgba(0,180,255,0.25);opacity:1;}
+.svc-opt input{display:none;}
+
+.submit-btn{width:100%;padding:11px 0;border:none;border-radius:8px;background:rgba(0,180,255,0.15);border:1px solid rgba(0,180,255,0.3);color:white;font-size:13px;cursor:pointer;transition:0.3s;margin-top:6px;}
+.submit-btn:hover{background:rgba(0,180,255,0.25);}
+
+/* Expectation grid */
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;max-width:600px;}
+.exp-card{padding:18px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;}
+.exp-card-label{font-size:10px;opacity:0.35;letter-spacing:1px;margin-bottom:6px;}
+.exp-card-text{font-size:13px;opacity:0.65;line-height:1.5;}
+
+/* Alt contact */
+.alt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;max-width:600px;}
+.alt-card{padding:16px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;cursor:pointer;transition:0.3s;}
+.alt-card:hover{background:rgba(255,255,255,0.05);border-color:rgba(0,180,255,0.15);}
+.alt-card-top{font-size:11px;opacity:0.35;letter-spacing:1px;margin-bottom:3px;}
+.alt-card-val{font-size:14px;font-weight:500;}
+
+/* Trust */
+.trust-bar{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px;max-width:600px;}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:12px;opacity:0.45;}
+
+/* Confirmation */
+.conf-box{display:none;padding:24px;background:rgba(0,200,150,0.06);border:1px solid rgba(0,200,150,0.15);border-radius:12px;text-align:center;max-width:600px;margin-top:20px;}
+.conf-box.show{display:block;}
+.conf-icon{font-size:28px;margin-bottom:10px;opacity:0.6;}
+.conf-title{font-size:16px;font-weight:500;margin-bottom:6px;}
+.conf-text{font-size:13px;opacity:0.55;line-height:1.5;}
+
+@media(max-width:900px){
+  .svc-grid,.exp-grid,.alt-grid{grid-template-columns:1fr;}
+  h1{font-size:36px;}.title{font-size:28px;}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="mouseGlow"></div>
+<div class="bg"></div>
+<canvas id="net"></canvas>
+<div class="nav">
+  <div style="font-weight:500;cursor:pointer;" onclick="location='index.html'">ShineBlue</div>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="solutions.html">Solutions</a>
+    <a href="academy.html">Academy</a>
+    <a href="work.html">Work</a>
+    <a href="contact.html" style="opacity:1;">Contact</a>
+  </div>
+</div>
+
+<div class="hero" id="s0">
+  <h1>Let's design your system.</h1>
+  <div class="hero-sub">Tell us about your workflow. We design automation and AI systems around it — no commitment, no sales pitch.</div>
+</div>
+
+<div class="section" id="s1">
+  <div class="sys-badge"><div class="sys-badge-label">INTAKE</div><div class="sys-badge-val">→</div><div class="sys-badge-sub">system request</div></div>
+  <div class="label">SYSTEM INTAKE</div>
+  <div class="title">Describe your operational challenge.</div>
+  <div class="text">This is not a generic contact form. It captures the information we need to assess whether we can build a system for your use case.</div>
+
+  <div class="form-wrap">
+    <div class="form-row"><label>NAME</label><input type="text" id="fName" placeholder="Your name" /></div>
+    <div class="form-row"><label>COMPANY / ROLE</label><input type="text" id="fCompany" placeholder="Company or role" /></div>
+    <div class="form-row"><label>EMAIL</label><input type="email" id="fEmail" placeholder="you@company.com" /></div>
+
+    <div class="form-divider">System Details</div>
+
+    <div class="form-row"><label>WHAT WORKFLOW DO YOU WANT TO AUTOMATE?</label><textarea id="fWorkflow" placeholder="Describe the process or workflow you want to automate..."></textarea></div>
+    <div class="form-row"><label>WHERE IS YOUR BIGGEST INEFFICIENCY TODAY?</label><textarea id="fInefficiency" placeholder="What's currently slow, manual, or broken?"></textarea></div>
+    <div class="form-row"><label>WHAT TOOLS DO YOU CURRENTLY USE?</label><input type="text" id="fTools" placeholder="e.g. Jira, Slack, Salesforce, custom tools" /></div>
+    <div class="form-row"><label>EXPECTED SCALE</label><select id="fScale"><option value="">Select scale...</option><option>Small team (1-10)</option><option>Growing team (10-50)</option><option>Organization (50-200)</option><option>Enterprise (200+)</option><option>Unknown</option></select></div>
+
+    <div class="form-divider">Service Interest</div>
+
+    <div class="svc-grid" id="svcGrid">
+      <div class="svc-opt" onclick="toggleSvc(this)"><input type="checkbox" value="AI Automation Systems" />AI Automation Systems</div>
+      <div class="svc-opt" onclick="toggleSvc(this)"><input type="checkbox" value="AI Agents" />AI Agents</div>
+      <div class="svc-opt" onclick="toggleSvc(this)"><input type="checkbox" value="Custom Software" />Custom Software</div>
+      <div class="svc-opt" onclick="toggleSvc(this)"><input type="checkbox" value="Engineering Intelligence Platform" />Engineering Intelligence Platform</div>
+    </div>
+
+    <button class="submit-btn" onclick="submitIntake()">Submit System Request</button>
+
+    <div class="conf-box" id="confBox">
+      <div class="conf-icon">✓</div>
+      <div class="conf-title">Request received.</div>
+      <div class="conf-text">We review every system request within 24-48 hours. If there's a fit, we'll respond with a system design proposal or an automation roadmap.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="s2">
+  <div class="sys-badge"><div class="sys-badge-label">EXPECT</div><div class="sys-badge-val">24h</div><div class="sys-badge-sub">response</div></div>
+  <div class="label">WHAT TO EXPECT</div>
+  <div class="title">Clear process, no ambiguity.</div>
+  <div class="text">After you submit your system request, here's what happens next.</div>
+  <div class="exp-grid">
+    <div class="exp-card"><div class="exp-card-label">RESPONSE TIME</div><div class="exp-card-text">We review and respond within 24-48 hours with a clear next step.</div></div>
+    <div class="exp-card"><div class="exp-card-label">CONSULTATION</div><div class="exp-card-text">30-minute call to understand your workflow and assess system feasibility.</div></div>
+    <div class="exp-card"><div class="exp-card-label">OUTCOME</div><div class="exp-card-text">You receive a system design proposal, automation roadmap, or pilot project plan.</div></div>
+    <div class="exp-card"><div class="exp-card-label">NO COMMITMENT</div><div class="exp-card-text">The initial consultation is complementary. No obligation to move forward.</div></div>
+  </div>
+</div>
+
+<div class="section" id="s3">
+  <div class="sys-badge"><div class="sys-badge-label">REACH</div><div class="sys-badge-val">3</div><div class="sys-badge-sub">channels</div></div>
+  <div class="label">ALTERNATIVE CONTACT</div>
+  <div class="title">Other ways to reach us.</div>
+  <div class="text">Prefer email or a direct booking? Those work too.</div>
+  <div class="alt-grid">
+    <div class="alt-card" onclick="copyEmail()"><div class="alt-card-top">EMAIL</div><div class="alt-card-val">hello@shineblue.io</div></div>
+    <div class="alt-card" onclick="alert('Demo: Calendar link would open here.')"><div class="alt-card-top">BOOK DIRECTLY</div><div class="alt-card-val">Schedule a call →</div></div>
+  </div>
+  <div style="margin-top:14px;font-size:11px;opacity:0.3;">Click email to copy. Calendar booking available for existing clients.</div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sys-badge"><div class="sys-badge-label">TRUST</div><div class="sys-badge-val">✓</div><div class="sys-badge-sub">enterprise</div></div>
+  <div class="label">SECURITY & PRIVACY</div>
+  <div class="title">Your operational data stays yours.</div>
+  <div class="text">We do not share, store, or process operational data outside the scope of your engagement. Every system is designed with enterprise-grade security boundaries.</div>
+  <div class="trust-bar">
+    <span class="trust-item">◉ Secure & confidential</span>
+    <span class="trust-item">◉ We do not share operational data</span>
+    <span class="trust-item">◉ Enterprise-ready workflows</span>
+  </div>
+</div>
+
+<script>
+const c=document.getElementById("net"),cx=c.getContext("2d");let w,h,nds=[],ms={x:null,y:null};
+function rs(){w=c.width=innerWidth;h=c.height=innerHeight;}
+addEventListener("resize",rs);rs();
+addEventListener("mousemove",e=>{ms.x=e.clientX;ms.y=e.clientY;});
+addEventListener("mouseleave",()=>{ms.x=null;ms.y=null;});
+function Nd(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;this.ox=this.vx;this.oy=this.vy;}
+Nd.prototype.upd=function(){if(ms.x!==null&&ms.y!==null){const dx=ms.x-this.x,dy=ms.y-this.y,d=Math.sqrt(dx*dx+dy*dy);if(d<200){const f=(200-d)/200*0.15;this.vx+=dx/d*f;this.vy+=dy/d*f;}}this.vx+=(this.ox-this.vx)*0.01;this.vy+=(this.oy-this.vy)*0.01;this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1;};
+for(let i=0;i<70;i++)nds.push(new Nd());
+function dr(){cx.clearRect(0,0,w,h);for(let n of nds){n.upd();cx.beginPath();cx.arc(n.x,n.y,1.2,0,Math.PI*2);cx.fillStyle="rgba(0,180,255,0.6)";cx.fill();}for(let i=0;i<nds.length;i++){for(let j=i+1;j<nds.length;j++){let dx=nds[i].x-nds[j].x,dy=nds[i].y-nds[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){cx.beginPath();cx.strokeStyle=`rgba(0,180,255,${1-d/120})`;cx.lineWidth=0.8;cx.moveTo(nds[i].x,nds[i].y);cx.lineTo(nds[j].x,nds[j].y);cx.stroke();}}}requestAnimationFrame(dr);}
+dr();
+const secs=document.querySelectorAll(".section,.hero");
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add("show");});},{threshold:0.2});
+secs.forEach(s=>obs.observe(s));
+const he=document.querySelector(".hero"),ht=he?.querySelector("h1"),hs=he?.querySelector(".hero-sub"),bg=document.querySelector(".bg");
+addEventListener("mousemove",e=>{const g=document.getElementById("mouseGlow");g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";const x=(e.clientX/innerWidth-0.5)*2,y=(e.clientY/innerHeight-0.5)*2;if(ht)ht.style.transform=`translate3d(${x*8}px,${y*6}px,0)`;if(hs)hs.style.transform=`translate3d(${x*4}px,${y*3}px,0)`;if(bg)bg.style.background=`radial-gradient(circle at ${50+x*8}% ${30+y*8}%,rgba(0,180,255,0.10),transparent 60%),radial-gradient(circle at ${80-x*6}% ${80+y*6}%,rgba(120,80,255,0.06),transparent 50%)`;});
+addEventListener("scroll",()=>{const sy=scrollY,wh=innerHeight,docH=document.documentElement.scrollHeight-wh;document.getElementById("progress").style.width=(docH>0?(sy/docH)*100:0)+"%";});
+document.getElementById("mouseGlow").classList.add("show");
+
+function toggleSvc(el){el.classList.toggle('sel');const cb=el.querySelector('input');if(cb)cb.checked=!cb.checked;}
+function submitIntake(){
+  document.getElementById('confBox').classList.add('show');
+  setTimeout(()=>{document.getElementById('confBox').classList.remove('show');},6000);
+}
+function copyEmail(){
+  navigator.clipboard.writeText('hello@shineblue.io').then(()=>{
+    const el=document.querySelector('.alt-card-val');
+    const orig=el.textContent;
+    el.textContent='Copied!';
+    setTimeout(()=>{el.textContent=orig;},1500);
+  }).catch(()=>{alert('hello@shineblue.io');});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShineBlue — Systems</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;}
+body{background:#0a1628;color:white;overflow-x:hidden;cursor:default;}
+#progress{position:fixed;top:0;left:0;width:0;height:2px;background:rgba(0,180,255,0.4);z-index:20;transition:width 0.1s linear;}
+#mouseGlow{position:fixed;width:500px;height:500px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,180,255,0.06),transparent 70%);transform:translate(-50%,-50%);opacity:0;transition:opacity 0.6s;}
+#mouseGlow.show{opacity:1;}
+.bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,180,255,0.10),transparent 60%),radial-gradient(circle at 80% 80%,rgba(120,80,255,0.06),transparent 50%);z-index:0;transition:background 0.8s;}
+#net{position:fixed;inset:0;z-index:0;opacity:0.30;pointer-events:none;}
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:88%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:999px;backdrop-filter:blur(22px);z-index:10;}
+.nav a{color:white;text-decoration:none;opacity:0.7;margin:0 10px;font-size:13px;cursor:pointer;transition:0.3s;}
+.nav a:hover{opacity:1;}
+.section{padding:100px 10% 120px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1);position:relative;z-index:2;}
+.section.show{opacity:1;transform:translateY(0);}
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 10%;padding-top:60px;opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1);}
+.hero.show{opacity:1;transform:translateY(0);}
+h1{font-size:52px;font-weight:500;letter-spacing:-1px;max-width:700px;line-height:1.2;}
+.hero-sub{margin-top:20px;max-width:580px;opacity:0.65;line-height:1.7;font-size:15px;}
+.label{font-size:11px;letter-spacing:2px;opacity:0.4;margin-bottom:16px;}
+.title{font-size:38px;font-weight:500;max-width:700px;line-height:1.2;}
+.text{margin-top:20px;max-width:600px;opacity:0.65;line-height:1.8;font-size:15px;}
+.text+.text{margin-top:12px;}
+.sys-badge{position:absolute;right:0;top:120px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(12px);text-align:right;min-width:100px;}
+.sys-badge-label{font-size:9px;opacity:0.35;letter-spacing:1px;margin-bottom:2px;}
+.sys-badge-val{font-size:20px;font-weight:500;letter-spacing:-0.5px;color:rgba(0,180,255,0.8);}
+.sys-badge-sub{font-size:10px;opacity:0.4;margin-top:2px;}
+.sys-note{display:flex;align-items:flex-start;gap:14px;margin:28px 0 0;padding:14px 18px;background:rgba(0,180,255,0.04);border-left:2px solid rgba(0,180,255,0.25);border-radius:0 8px 8px 0;max-width:600px;}
+.sys-note-icon{font-size:10px;opacity:0.4;letter-spacing:1px;white-space:nowrap;line-height:1.5;}
+.sys-note-text{font-size:13px;opacity:0.6;line-height:1.5;}
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;max-width:620px;}
+.sys-card{padding:24px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;cursor:pointer;transition:0.3s;}
+.sys-card:hover{background:rgba(255,255,255,0.05);border-color:rgba(0,180,255,0.15);}
+.sys-card-tag{font-size:9px;padding:3px 8px;border-radius:999px;letter-spacing:1px;display:inline-block;margin-bottom:10px;}
+.sys-card-tag.automation{background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.15);color:rgba(0,180,255,0.6);}
+.sys-card-tag.agent{background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.15);color:rgba(0,200,150,0.6);}
+.sys-card-tag.saas{background:rgba(180,100,255,0.08);border:1px solid rgba(180,100,255,0.15);color:rgba(180,100,255,0.6);}
+.sys-card-name{font-size:16px;font-weight:500;margin-bottom:6px;}
+.sys-card-desc{font-size:12px;opacity:0.55;line-height:1.5;margin-bottom:12px;}
+.sys-card-metric{font-size:20px;font-weight:500;color:rgba(0,200,150,0.8);}
+.sys-card-metric-label{font-size:10px;opacity:0.35;letter-spacing:1px;margin-top:2px;}
+/* Case study */
+.case-grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:28px;max-width:620px;}
+.case-card{padding:28px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;}
+.case-label{font-size:9px;opacity:0.35;letter-spacing:1px;margin-bottom:4px;text-transform:uppercase;}
+.case-title{font-size:16px;font-weight:500;margin-bottom:12px;}
+.case-block{margin-bottom:12px;}
+.case-block-title{font-size:11px;opacity:0.4;letter-spacing:1px;margin-bottom:3px;}
+.case-block-text{font-size:13px;opacity:0.65;line-height:1.6;}
+.case-result{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.15);color:rgba(0,200,150,0.8);}
+/* Process pipeline */
+.pipeline{display:flex;align-items:center;gap:0;margin-top:28px;max-width:620px;flex-wrap:wrap;}
+.pipe-step{flex:1;min-width:80px;text-align:center;padding:16px 8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-right:none;position:relative;}
+.pipe-step:first-child{border-radius:8px 0 0 8px;}
+.pipe-step:last-child{border-right:1px solid rgba(255,255,255,0.06);border-radius:0 8px 8px 0;}
+.pipe-step-num{font-size:10px;opacity:0.3;letter-spacing:1px;margin-bottom:4px;}
+.pipe-step-label{font-size:11px;font-weight:500;line-height:1.3;}
+.pipe-arrow{width:20px;text-align:center;flex-shrink:0;opacity:0.2;font-size:12px;}
+/* Metrics bar */
+.metrics-bar{display:flex;gap:30px;flex-wrap:wrap;margin-top:28px;max-width:620px;}
+.metric-bar-item{padding:16px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;flex:1;min-width:110px;}
+.metric-bar-val{font-size:24px;font-weight:500;letter-spacing:-0.5px;}
+.metric-bar-label{font-size:11px;opacity:0.45;margin-top:4px;line-height:1.4;}
+.cta-btn{display:inline-block;margin-top:28px;padding:10px 16px;border-radius:999px;background:rgba(0,180,255,0.15);border:1px solid rgba(0,180,255,0.3);font-size:13px;cursor:pointer;transition:0.3s;}
+.cta-btn:hover{background:rgba(0,180,255,0.25);}
+@media(max-width:900px){
+  .sys-grid,.case-grid{grid-template-columns:1fr;}
+  .pipeline{flex-direction:column;gap:6px;}
+  .pipe-arrow{transform:rotate(90deg);}
+  .pipe-step{border-right:1px solid rgba(255,255,255,0.06);border-radius:8px;}
+  h1{font-size:36px;}.title{font-size:28px;}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="mouseGlow"></div>
+<div class="bg"></div>
+<canvas id="net"></canvas>
+<div class="nav">
+  <div style="font-weight:500;cursor:pointer;" onclick="location='index.html'">ShineBlue</div>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="solutions.html">Solutions</a>
+    <a href="academy.html">Academy</a>
+    <a href="work.html" style="opacity:1;">Work</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</div>
+
+<div class="hero" id="s0">
+  <h1>Systems we've built.</h1>
+  <div class="hero-sub">AI automation deployments, engineering intelligence platforms, and production-grade agent systems — designed for measurable impact.</div>
+</div>
+
+<div class="section" id="s1">
+  <div class="sys-badge"><div class="sys-badge-label">DEPLOYED</div><div class="sys-badge-val">8</div><div class="sys-badge-sub">production systems</div></div>
+  <div class="label">FEATURED SYSTEMS</div>
+  <div class="title">Built for real operations. Measured by real outcomes.</div>
+  <div class="text">Each system solves a specific operational problem. No toy projects. No proofs-of-concept that never shipped.</div>
+  <div class="sys-grid">
+    <div class="sys-card" onclick="scrollToCase(0)">
+      <span class="sys-card-tag automation">AUTOMATION</span>
+      <div class="sys-card-name">LLM Cost Tracking Engine</div>
+      <div class="sys-card-desc">Real-time token usage monitoring, cost allocation per developer, and budget alerts across LLM providers.</div>
+      <div class="sys-card-metric">$240K</div>
+      <div class="sys-card-metric-label">annual cost recovered</div>
+    </div>
+    <div class="sys-card" onclick="scrollToCase(1)">
+      <span class="sys-card-tag agent">AGENT</span>
+      <div class="sys-card-name">Email Automation Agent</div>
+      <div class="sys-card-desc">Autonomous email classification, urgency prioritization, and response generation for enterprise support teams.</div>
+      <div class="sys-card-metric">12 mins</div>
+      <div class="sys-card-metric-label">avg. response time (was 4 hrs)</div>
+    </div>
+    <div class="sys-card" onclick="scrollToCase(2)">
+      <span class="sys-card-tag saas">SAAS</span>
+      <div class="sys-card-name">Engineering Intelligence Dashboard</div>
+      <div class="sys-card-desc">DORA metrics tracking, GitHub/Jira/Linear integration, and engineering productivity analytics platform.</div>
+      <div class="sys-card-metric">94%</div>
+      <div class="sys-card-metric-label">team adoption rate</div>
+    </div>
+    <div class="sys-card">
+      <span class="sys-card-tag automation">AUTOMATION</span>
+      <div class="sys-card-name">Invoice Processing Pipeline</div>
+      <div class="sys-card-desc">End-to-end invoice extraction, validation, and ERP integration using vision-language models.</div>
+      <div class="sys-card-metric">92%</div>
+      <div class="sys-card-metric-label">processing cost reduction</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="s2">
+  <div class="sys-badge"><div class="sys-badge-label">ANALYSIS</div><div class="sys-badge-val">2</div><div class="sys-badge-sub">case studies</div></div>
+  <div class="label">CASE STUDIES</div>
+  <div class="title">Deep dives into selected systems.</div>
+  <div class="text">Architectural decisions, implementation approach, and measurable outcomes.</div>
+  <div class="case-grid">
+    <div class="case-card" id="case0">
+      <div class="case-label">CASE STUDY 01</div>
+      <div class="case-title">LLM Cost Tracking Engine</div>
+      <div class="case-block"><div class="case-block-title">PROBLEM</div><div class="case-block-text">Engineering team of 40 was spending $320K/year on LLM APIs with zero visibility into usage patterns, cost per developer, or wasteful calls.</div></div>
+      <div class="case-block"><div class="case-block-title">APPROACH</div><div class="case-block-text">Built a proxy layer that intercepts all LLM requests across OpenAI, Anthropic, and self-hosted models. Each request is tagged by developer, project, and prompt category.</div></div>
+      <div class="case-block"><div class="case-block-title">RESULT</div><div class="case-block-text">Identified $240K in annual savings by optimizing prompt patterns, caching repeated queries, and routing cheap tasks to smaller models.</div></div>
+      <div class="case-result">$240K/year saved</div>
+    </div>
+    <div class="case-card" id="case1">
+      <div class="case-label">CASE STUDY 02</div>
+      <div class="case-title">Email Automation Agent</div>
+      <div class="case-block"><div class="case-block-title">PROBLEM</div><div class="case-block-text">Support team of 12 was processing 800+ emails/day with average first-response time of 4 hours. High-priority emails were frequently buried.</div></div>
+      <div class="case-block"><div class="case-block-title">APPROACH</div><div class="case-block-text">Designed an agent that classifies emails by urgency and category, generates context-aware draft responses, and surfaces escalations. Human-in-the-loop for high-stakes replies.</div></div>
+      <div class="case-block"><div class="case-block-title">RESULT</div><div class="case-block-text">Response time dropped from 4 hours to 12 minutes. Agent handles 65% of replies autonomously. Team now focuses on complex cases only.</div></div>
+      <div class="case-result">12 min avg. response</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="s3">
+  <div class="sys-badge"><div class="sys-badge-label">METHOD</div><div class="sys-badge-val">5</div><div class="sys-badge-sub">phases</div></div>
+  <div class="label">PROCESS</div>
+  <div class="title">How we build systems.</div>
+  <div class="text">Every engagement follows the same architecture-first approach — identify, design, build, deploy, iterate.</div>
+  <div class="pipeline">
+    <div class="pipe-step"><div class="pipe-step-num">01</div><div class="pipe-step-label">Identify<br/>inefficiency</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-step-num">02</div><div class="pipe-step-label">Design<br/>closed-loop</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-step-num">03</div><div class="pipe-step-label">Build<br/>automation</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-step-num">04</div><div class="pipe-step-label">Deploy +<br/>monitor</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-step-num">05</div><div class="pipe-step-label">Iterate<br/>by metrics</div></div>
+  </div>
+  <div class="sys-note"><span class="sys-note-icon">SYS NOTE</span><span class="sys-note-text">We don't build and walk away. Every system includes monitoring, alerting, and a feedback loop for continuous improvement.</span></div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sys-badge"><div class="sys-badge-label">TRACK</div><div class="sys-badge-val">ALL</div><div class="sys-badge-sub">active metrics</div></div>
+  <div class="label">METRICS</div>
+  <div class="title">Measurable proof, not promises.</div>
+  <div class="text">Aggregated impact across all deployed systems.</div>
+  <div class="metrics-bar">
+    <div class="metric-bar-item"><div class="metric-bar-val">8</div><div class="metric-bar-label">systems deployed in production</div></div>
+    <div class="metric-bar-item"><div class="metric-bar-val">1,400+</div><div class="metric-bar-label">automation workflows running daily</div></div>
+    <div class="metric-bar-item"><div class="metric-bar-val">$480K</div><div class="metric-bar-label">total cost recovered across clients</div></div>
+    <div class="metric-bar-item"><div class="metric-bar-val">6</div><div class="metric-bar-label">engineering teams transformed</div></div>
+  </div>
+</div>
+
+<div class="section" id="s5">
+  <div class="label">NEXT STEP</div>
+  <div class="title">Build your system.</div>
+  <div class="text">We design automation and AI systems around your specific workflow. Initial consultation is complementary.</div>
+  <div class="cta-btn" onclick="location='contact.html'">Book Consultation</div>
+  <div style="margin-top:14px;font-size:12px;opacity:0.35;">or email hello@shineblue.io</div>
+</div>
+
+<script>
+const c=document.getElementById("net"),cx=c.getContext("2d");let w,h,nds=[],ms={x:null,y:null};
+function rs(){w=c.width=innerWidth;h=c.height=innerHeight;}
+addEventListener("resize",rs);rs();
+addEventListener("mousemove",e=>{ms.x=e.clientX;ms.y=e.clientY;});
+addEventListener("mouseleave",()=>{ms.x=null;ms.y=null;});
+function Nd(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;this.ox=this.vx;this.oy=this.vy;}
+Nd.prototype.upd=function(){if(ms.x!==null&&ms.y!==null){const dx=ms.x-this.x,dy=ms.y-this.y,d=Math.sqrt(dx*dx+dy*dy);if(d<200){const f=(200-d)/200*0.15;this.vx+=dx/d*f;this.vy+=dy/d*f;}}this.vx+=(this.ox-this.vx)*0.01;this.vy+=(this.oy-this.vy)*0.01;this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1;};
+for(let i=0;i<70;i++)nds.push(new Nd());
+function dr(){cx.clearRect(0,0,w,h);for(let n of nds){n.upd();cx.beginPath();cx.arc(n.x,n.y,1.2,0,Math.PI*2);cx.fillStyle="rgba(0,180,255,0.6)";cx.fill();}for(let i=0;i<nds.length;i++){for(let j=i+1;j<nds.length;j++){let dx=nds[i].x-nds[j].x,dy=nds[i].y-nds[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){cx.beginPath();cx.strokeStyle=`rgba(0,180,255,${1-d/120})`;cx.lineWidth=0.8;cx.moveTo(nds[i].x,nds[i].y);cx.lineTo(nds[j].x,nds[j].y);cx.stroke();}}}requestAnimationFrame(dr);}
+dr();
+const secs=document.querySelectorAll(".section,.hero"),cards=[];
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add("show");});},{threshold:0.2});
+secs.forEach(s=>obs.observe(s));
+const he=document.querySelector(".hero"),ht=he?.querySelector("h1"),hs=he?.querySelector(".hero-sub"),bg=document.querySelector(".bg");
+addEventListener("mousemove",e=>{const g=document.getElementById("mouseGlow");g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";const x=(e.clientX/innerWidth-0.5)*2,y=(e.clientY/innerHeight-0.5)*2;if(ht)ht.style.transform=`translate3d(${x*8}px,${y*6}px,0)`;if(hs)hs.style.transform=`translate3d(${x*4}px,${y*3}px,0)`;if(bg)bg.style.background=`radial-gradient(circle at ${50+x*8}% ${30+y*8}%,rgba(0,180,255,0.10),transparent 60%),radial-gradient(circle at ${80-x*6}% ${80+y*6}%,rgba(120,80,255,0.06),transparent 50%)`;});
+addEventListener("scroll",()=>{const sy=scrollY,wh=innerHeight,docH=document.documentElement.scrollHeight-wh;document.getElementById("progress").style.width=(docH>0?(sy/docH)*100:0)+"%";});
+document.getElementById("mouseGlow").classList.add("show");
+function scrollToCase(i){const el=document.getElementById('case'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}
+</script>
+</body>
+</html>

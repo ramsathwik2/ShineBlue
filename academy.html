@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShineBlue — Academy Portal</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Inter, sans-serif;
+}
+
+body{
+  background:#0a1628;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* ===== LOGIN SCREEN ===== */
+#loginScreen{
+  position:fixed;
+  inset:0;
+  background:#0a1628;
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  transition:opacity 0.6s, transform 0.6s;
+}
+
+#loginScreen.hidden{
+  opacity:0;
+  transform:scale(1.02);
+  pointer-events:none;
+}
+
+.login-bg{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(0,180,255,0.10), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(120,80,255,0.06), transparent 50%);
+  z-index:-1;
+}
+
+.login-box{
+  width:380px;
+  padding:40px 36px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:16px;
+  backdrop-filter:blur(24px);
+}
+
+.login-logo{
+  font-size:20px;
+  font-weight:600;
+  margin-bottom:4px;
+}
+
+.login-sub{
+  font-size:13px;
+  opacity:0.45;
+  margin-bottom:28px;
+}
+
+.login-field{
+  margin-bottom:16px;
+}
+
+.login-field label{
+  display:block;
+  font-size:11px;
+  opacity:0.4;
+  letter-spacing:1px;
+  margin-bottom:6px;
+}
+
+.login-field input{
+  width:100%;
+  padding:10px 14px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:8px;
+  color:white;
+  font-size:14px;
+  outline:none;
+  transition:0.3s;
+}
+
+.login-field input:focus{
+  border-color:rgba(0,180,255,0.3);
+  background:rgba(0,180,255,0.04);
+}
+
+.login-btn{
+  width:100%;
+  padding:10px 0;
+  border:none;
+  border-radius:8px;
+  background:rgba(0,180,255,0.15);
+  border:1px solid rgba(0,180,255,0.3);
+  color:white;
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+  margin-top:8px;
+}
+
+.login-btn:hover{
+  background:rgba(0,180,255,0.25);
+}
+
+.login-hint{
+  margin-top:16px;
+  padding:12px 14px;
+  background:rgba(255,255,255,0.03);
+  border-radius:8px;
+  font-size:11px;
+  opacity:0.4;
+  line-height:1.6;
+  text-align:center;
+}
+
+.login-hint span{
+  opacity:0.7;
+  color:rgba(0,180,255,0.6);
+}
+
+/* ===== PORTAL LAYOUT ===== */
+#portal{
+  display:none;
+  min-height:100vh;
+}
+
+#portal.active{
+  display:flex;
+}
+
+/* TOP NAV */
+.top-nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  background:rgba(10,22,40,0.85);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px);
+  z-index:20;
+}
+
+.top-nav-left{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.top-nav-brand{
+  font-size:15px;
+  font-weight:600;
+}
+
+.top-nav-title{
+  font-size:13px;
+  opacity:0.45;
+  letter-spacing:0.5px;
+}
+
+.top-nav-right{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.top-nav-user{
+  font-size:12px;
+  opacity:0.6;
+}
+
+.top-nav-logout{
+  font-size:11px;
+  opacity:0.4;
+  cursor:pointer;
+  padding:4px 10px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.08);
+  transition:0.3s;
+}
+
+.top-nav-logout:hover{
+  opacity:0.8;
+  border-color:rgba(255,255,255,0.15);
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  top:56px;
+  left:0;
+  bottom:0;
+  width:200px;
+  padding:16px 0;
+  border-right:1px solid rgba(255,255,255,0.06);
+  z-index:10;
+  overflow-y:auto;
+}
+
+.sidebar-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 20px;
+  font-size:13px;
+  opacity:0.5;
+  cursor:pointer;
+  transition:0.3s;
+  border-left:2px solid transparent;
+}
+
+.sidebar-item:hover{
+  opacity:0.8;
+}
+
+.sidebar-item.active{
+  opacity:1;
+  border-left-color:rgba(0,180,255,0.6);
+  background:rgba(0,180,255,0.04);
+}
+
+.sidebar-icon{
+  font-size:14px;
+  opacity:0.6;
+}
+
+/* MAIN */
+.main{
+  margin-left:200px;
+  margin-top:56px;
+  flex:1;
+  padding:32px 36px;
+  min-height:calc(100vh - 56px);
+}
+
+/* VIEWS */
+.view{
+  display:none;
+}
+
+.view.active{
+  display:block;
+}
+
+/* ===== DASHBOARD ===== */
+.dash-header{
+  margin-bottom:28px;
+}
+
+.dash-greeting{
+  font-size:22px;
+  font-weight:500;
+  margin-bottom:4px;
+}
+
+.dash-sub{
+  font-size:13px;
+  opacity:0.45;
+}
+
+.dash-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-bottom:28px;
+}
+
+.dash-card{
+  padding:20px 22px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+}
+
+.dash-card-label{
+  font-size:10px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+.dash-card-title{
+  font-size:16px;
+  font-weight:500;
+  margin-bottom:4px;
+}
+
+.dash-card-sub{
+  font-size:12px;
+  opacity:0.5;
+  line-height:1.5;
+}
+
+/* PROGRESS */
+.progress-bar{
+  width:100%;
+  height:4px;
+  background:rgba(255,255,255,0.06);
+  border-radius:4px;
+  margin:12px 0 6px;
+  overflow:hidden;
+}
+
+.progress-fill{
+  height:100%;
+  border-radius:4px;
+  background:rgba(0,180,255,0.5);
+  transition:width 0.6s;
+}
+
+.progress-pct{
+  font-size:11px;
+  opacity:0.4;
+}
+
+/* JOIN CLASS BUTTON */
+.join-btn{
+  display:inline-block;
+  padding:6px 14px;
+  border-radius:8px;
+  font-size:11px;
+  letter-spacing:0.5px;
+  background:rgba(0,200,150,0.12);
+  border:1px solid rgba(0,200,150,0.25);
+  color:rgba(0,200,150,0.9);
+  cursor:pointer;
+  transition:0.3s;
+  margin-top:10px;
+}
+
+.join-btn:hover{
+  background:rgba(0,200,150,0.2);
+}
+
+.join-btn.ended{
+  background:rgba(255,255,255,0.04);
+  border-color:rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.3);
+  cursor:default;
+  opacity:0.5;
+}
+
+/* UPCOMING */
+.upcoming-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.upcoming-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:8px;
+}
+
+.upcoming-info{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.upcoming-course{
+  font-size:13px;
+  font-weight:500;
+}
+
+.upcoming-time{
+  font-size:11px;
+  opacity:0.45;
+}
+
+/* ===== COURSES ===== */
+.courses-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:20px;
+}
+
+.course-card{
+  padding:20px 22px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+}
+
+.course-card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:8px;
+}
+
+.course-card-title{
+  font-size:15px;
+  font-weight:500;
+}
+
+.course-card-badge{
+  font-size:9px;
+  padding:2px 8px;
+  border-radius:999px;
+  letter-spacing:1px;
+}
+
+.course-card-badge.enrolled{
+  background:rgba(0,200,150,0.10);
+  border:1px solid rgba(0,200,150,0.2);
+  color:rgba(0,200,150,0.7);
+}
+
+.course-card-badge.available{
+  background:rgba(0,180,255,0.08);
+  border:1px solid rgba(0,180,255,0.15);
+  color:rgba(0,180,255,0.6);
+}
+
+.course-card-desc{
+  font-size:12px;
+  opacity:0.5;
+  line-height:1.5;
+  margin-bottom:12px;
+}
+
+.enroll-btn{
+  font-size:11px;
+  padding:5px 12px;
+  border-radius:6px;
+  background:rgba(0,180,255,0.10);
+  border:1px solid rgba(0,180,255,0.2);
+  color:rgba(0,180,255,0.7);
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.enroll-btn:hover{
+  background:rgba(0,180,255,0.2);
+}
+
+/* ===== NOTES ===== */
+.notes-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.notes-filter select{
+  padding:6px 10px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:6px;
+  color:white;
+  font-size:12px;
+  outline:none;
+}
+
+.note-add-btn{
+  padding:6px 14px;
+  border-radius:6px;
+  background:rgba(0,180,255,0.10);
+  border:1px solid rgba(0,180,255,0.2);
+  color:rgba(0,180,255,0.7);
+  font-size:11px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.note-add-btn:hover{
+  background:rgba(0,180,255,0.2);
+}
+
+.notes-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.note-item{
+  padding:14px 18px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:8px;
+}
+
+.note-item-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:6px;
+}
+
+.note-item-course{
+  font-size:10px;
+  opacity:0.35;
+  letter-spacing:1px;
+}
+
+.note-item-del{
+  font-size:12px;
+  opacity:0.25;
+  cursor:pointer;
+  transition:0.3s;
+  background:none;
+  border:none;
+  color:white;
+}
+
+.note-item-del:hover{
+  opacity:0.7;
+}
+
+.note-item-text{
+  font-size:13px;
+  line-height:1.6;
+  opacity:0.8;
+  white-space:pre-wrap;
+}
+
+.note-item-date{
+  font-size:10px;
+  opacity:0.3;
+  margin-top:6px;
+}
+
+/* NOTE MODAL */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(4px);
+  z-index:50;
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-overlay.open{
+  display:flex;
+}
+
+.modal-box{
+  width:460px;
+  padding:28px 24px;
+  background:#0f1e36;
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:14px;
+}
+
+.modal-title{
+  font-size:16px;
+  font-weight:500;
+  margin-bottom:16px;
+}
+
+.modal-field{
+  margin-bottom:14px;
+}
+
+.modal-field label{
+  display:block;
+  font-size:11px;
+  opacity:0.4;
+  letter-spacing:1px;
+  margin-bottom:5px;
+}
+
+.modal-field select,
+.modal-field textarea{
+  width:100%;
+  padding:8px 12px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:6px;
+  color:white;
+  font-size:13px;
+  outline:none;
+}
+
+.modal-field textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.modal-field select option{
+  background:#0f1e36;
+  color:white;
+}
+
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:18px;
+}
+
+.modal-btn{
+  padding:7px 16px;
+  border-radius:6px;
+  font-size:12px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.modal-btn.cancel{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  color:white;
+}
+
+.modal-btn.save{
+  background:rgba(0,180,255,0.15);
+  border:1px solid rgba(0,180,255,0.3);
+  color:white;
+}
+
+.modal-btn.save:hover{
+  background:rgba(0,180,255,0.25);
+}
+
+/* ===== RECORDINGS ===== */
+.rec-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:20px;
+}
+
+.rec-card{
+  padding:16px 18px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.rec-card:hover{
+  background:rgba(255,255,255,0.04);
+  border-color:rgba(0,180,255,0.15);
+}
+
+.rec-thumb{
+  width:100%;
+  height:120px;
+  border-radius:6px;
+  background:rgba(0,180,255,0.04);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:10px;
+  font-size:28px;
+  opacity:0.3;
+  border:1px solid rgba(255,255,255,0.04);
+}
+
+.rec-course{
+  font-size:10px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+
+.rec-title{
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:2px;
+}
+
+.rec-dur{
+  font-size:11px;
+  opacity:0.4;
+}
+
+/* LIVE CLASS MODAL */
+.live-modal .modal-box{
+  text-align:center;
+}
+
+.live-status{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:999px;
+  font-size:10px;
+  letter-spacing:1px;
+  background:rgba(0,200,150,0.12);
+  border:1px solid rgba(0,200,150,0.25);
+  color:rgba(0,200,150,0.9);
+  margin-bottom:16px;
+}
+
+.live-title{
+  font-size:18px;
+  font-weight:500;
+  margin-bottom:6px;
+}
+
+.live-instructor{
+  font-size:13px;
+  opacity:0.5;
+  margin-bottom:20px;
+}
+
+.live-join-link{
+  display:inline-block;
+  padding:10px 28px;
+  border-radius:8px;
+  background:rgba(0,200,150,0.15);
+  border:1px solid rgba(0,200,150,0.3);
+  color:rgba(0,200,150,0.9);
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+  text-decoration:none;
+}
+
+.live-join-link:hover{
+  background:rgba(0,200,150,0.25);
+}
+
+/* ===== PROJECTS ===== */
+.proj-header{
+  margin-bottom:20px;
+}
+
+.proj-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.proj-card{
+  padding:20px 22px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+}
+
+.proj-card-label{
+  font-size:10px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:6px;
+}
+
+.proj-card-title{
+  font-size:15px;
+  font-weight:500;
+  margin-bottom:6px;
+}
+
+.proj-card-desc{
+  font-size:12px;
+  opacity:0.5;
+  line-height:1.5;
+  margin-bottom:10px;
+}
+
+.proj-status{
+  display:inline-block;
+  font-size:10px;
+  padding:3px 10px;
+  border-radius:999px;
+  letter-spacing:1px;
+}
+
+.proj-status.in-progress{
+  background:rgba(255,180,0,0.10);
+  border:1px solid rgba(255,180,0,0.2);
+  color:rgba(255,180,0,0.7);
+}
+
+.proj-status.completed{
+  background:rgba(0,200,150,0.10);
+  border:1px solid rgba(0,200,150,0.2);
+  color:rgba(0,200,150,0.7);
+}
+
+.proj-submit-area{
+  margin-top:24px;
+  padding:20px 22px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px;
+}
+
+.proj-submit-title{
+  font-size:14px;
+  font-weight:500;
+  margin-bottom:10px;
+}
+
+.proj-submit-field{
+  margin-bottom:10px;
+}
+
+.proj-submit-field input,
+.proj-submit-field textarea{
+  width:100%;
+  padding:8px 12px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:6px;
+  color:white;
+  font-size:13px;
+  outline:none;
+}
+
+.proj-submit-field textarea{
+  min-height:60px;
+  resize:vertical;
+}
+
+/* ===== CERTIFICATE ===== */
+.cert-btn{
+  display:inline-block;
+  font-size:11px;
+  padding:5px 12px;
+  border-radius:6px;
+  background:rgba(0,200,150,0.12);
+  border:1px solid rgba(0,200,150,0.25);
+  color:rgba(0,200,150,0.9);
+  cursor:pointer;
+  transition:0.3s;
+  margin-top:8px;
+}
+
+.cert-btn:hover{
+  background:rgba(0,200,150,0.2);
+}
+
+.complete-btn{
+  display:inline-block;
+  font-size:11px;
+  padding:5px 12px;
+  border-radius:6px;
+  background:rgba(0,180,255,0.10);
+  border:1px solid rgba(0,180,255,0.2);
+  color:rgba(0,180,255,0.7);
+  cursor:pointer;
+  transition:0.3s;
+  margin-top:8px;
+  margin-left:6px;
+}
+
+.complete-btn:hover{
+  background:rgba(0,180,255,0.2);
+}
+
+/* ===== JOBS ===== */
+.job-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:20px;
+}
+
+.job-card{
+  padding:20px 22px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+}
+
+.job-card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:6px;
+}
+
+.job-card-company{
+  font-size:10px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:2px;
+}
+
+.job-card-title{
+  font-size:15px;
+  font-weight:500;
+  margin-bottom:4px;
+}
+
+.job-card-location{
+  font-size:11px;
+  opacity:0.4;
+  margin-bottom:10px;
+}
+
+.job-card-desc{
+  font-size:12px;
+  opacity:0.55;
+  line-height:1.5;
+  margin-bottom:12px;
+}
+
+.apply-btn{
+  font-size:11px;
+  padding:5px 14px;
+  border-radius:6px;
+  background:rgba(0,180,255,0.10);
+  border:1px solid rgba(0,180,255,0.2);
+  color:rgba(0,180,255,0.7);
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.apply-btn:hover{
+  background:rgba(0,180,255,0.2);
+}
+
+.apply-btn.applied{
+  background:rgba(0,200,150,0.10);
+  border:1px solid rgba(0,200,150,0.2);
+  color:rgba(0,200,150,0.7);
+  cursor:default;
+}
+
+/* APPLICATION MODAL */
+.app-modal .modal-box{
+  text-align:left;
+}
+
+.app-status{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:10px;
+  letter-spacing:1px;
+  background:rgba(0,200,150,0.10);
+  border:1px solid rgba(0,200,150,0.2);
+  color:rgba(0,200,150,0.7);
+  margin-bottom:12px;
+}
+
+/* CERTIFICATE MODAL */
+.cert-modal .modal-box{
+  text-align:center;
+  width:520px;
+}
+
+.cert-preview{
+  width:100%;
+  padding:32px 24px;
+  background:linear-gradient(145deg,#0f1e36,#0a1628);
+  border:1px solid rgba(0,180,255,0.15);
+  border-radius:10px;
+  margin-bottom:16px;
+}
+
+.cert-preview-logo{
+  font-size:22px;
+  font-weight:600;
+  margin-bottom:4px;
+}
+
+.cert-preview-sub{
+  font-size:11px;
+  opacity:0.4;
+  letter-spacing:2px;
+  margin-bottom:20px;
+}
+
+.cert-preview-body{
+  font-size:13px;
+  opacity:0.6;
+  line-height:1.6;
+  margin-bottom:16px;
+}
+
+.cert-preview-name{
+  font-size:28px;
+  font-weight:500;
+  letter-spacing:-0.5px;
+  margin-bottom:8px;
+}
+
+.cert-preview-course{
+  font-size:14px;
+  opacity:0.7;
+  margin-bottom:20px;
+}
+
+.cert-preview-line{
+  width:60px;
+  height:1px;
+  background:rgba(0,180,255,0.3);
+  margin:0 auto 16px;
+}
+
+.cert-preview-footer{
+  font-size:10px;
+  opacity:0.3;
+  letter-spacing:1px;
+}
+
+.dl-btn{
+  display:inline-block;
+  padding:8px 22px;
+  border-radius:8px;
+  background:rgba(0,180,255,0.15);
+  border:1px solid rgba(0,180,255,0.3);
+  color:white;
+  font-size:12px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.dl-btn:hover{
+  background:rgba(0,180,255,0.25);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:20px;}
+  .dash-grid,.courses-grid,.rec-grid,.proj-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen">
+  <div class="login-bg"></div>
+  <div class="login-box">
+    <div class="login-logo">ShineBlue</div>
+    <div class="login-sub">Academy — Student Portal</div>
+    <div class="login-field">
+      <label>EMAIL</label>
+      <input type="text" id="loginEmail" value="student@shineblue.io" />
+    </div>
+    <div class="login-field">
+      <label>PASSWORD</label>
+      <input type="password" id="loginPass" value="demo123" />
+    </div>
+    <button class="login-btn" onclick="handleLogin()">Access Portal</button>
+    <div class="login-hint">
+      Demo credentials<br/>
+      <span>student@shineblue.io / demo123</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PORTAL ===== -->
+<div id="portal">
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <div class="top-nav-left">
+      <span class="top-nav-brand" style="cursor:pointer;" onclick="location='index.html'">ShineBlue</span>
+      <span class="top-nav-title">/ Academy Portal</span>
+    </div>
+    <div class="top-nav-right">
+      <span class="top-nav-user" id="userDisplay">student@shineblue.io</span>
+      <span class="top-nav-logout" onclick="handleLogout()">Logout</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-item active" data-view="dashboard" onclick="switchView('dashboard',this)">
+      <span class="sidebar-icon">◉</span> Dashboard
+    </div>
+    <div class="sidebar-item" data-view="courses" onclick="switchView('courses',this)">
+      <span class="sidebar-icon">⊞</span> My Courses
+    </div>
+    <div class="sidebar-item" data-view="notes" onclick="switchView('notes',this)">
+      <span class="sidebar-icon">≡</span> Class Notes
+    </div>
+    <div class="sidebar-item" data-view="recordings" onclick="switchView('recordings',this)">
+      <span class="sidebar-icon">▶</span> Recordings
+    </div>
+    <div class="sidebar-item" data-view="projects" onclick="switchView('projects',this)">
+      <span class="sidebar-icon">⌗</span> Projects
+    </div>
+    <div class="sidebar-item" data-view="jobs" onclick="switchView('jobs',this)">
+      <span class="sidebar-icon">⊡</span> Jobs
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="dash-header">
+        <div class="dash-greeting">Welcome back.</div>
+        <div class="dash-sub">Here's your current learning state.</div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-label">ACTIVE PATH</div>
+          <div class="dash-card-title">AI Agent Engineering</div>
+          <div class="dash-card-sub">Stage 3 of 6 — Task execution</div>
+          <div class="progress-bar"><div class="progress-fill" id="prog1" style="width:60%"></div></div>
+          <span class="progress-pct">60% complete</span>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-label">SECONDARY PATH</div>
+          <div class="dash-card-title">AI Automation Systems</div>
+          <div class="dash-card-sub">Stage 1 of 6 — Foundations</div>
+          <div class="progress-bar"><div class="progress-fill" id="prog2" style="width:25%"></div></div>
+          <span class="progress-pct">25% complete</span>
+        </div>
+      </div>
+
+      <div class="dash-card" style="margin-bottom:20px;">
+        <div class="dash-card-label">UPCOMING CLASSES</div>
+        <div class="upcoming-list" id="upcomingList">
+          <div class="upcoming-item">
+            <div class="upcoming-info">
+              <span class="upcoming-course">AI Agent Engineering — Live Build Session</span>
+              <span class="upcoming-time">Today, 3:00 PM — 4:30 PM</span>
+            </div>
+            <button class="join-btn" onclick="openLiveClass('AI Agent Engineering','Live Build Session','Today, 3:00 PM','https://meet.google.com/abc-defg-hij')">Join Class</button>
+          </div>
+          <div class="upcoming-item">
+            <div class="upcoming-info">
+              <span class="upcoming-course">AI Automation Systems — Architecture Review</span>
+              <span class="upcoming-time">Tomorrow, 10:00 AM — 11:30 AM</span>
+            </div>
+            <button class="join-btn" onclick="openLiveClass('AI Automation Systems','Architecture Review','Tomorrow, 10:00 AM','https://meet.google.com/xyz-uvwx-yz')">Join Class</button>
+          </div>
+          <div class="upcoming-item">
+            <div class="upcoming-info">
+              <span class="upcoming-course">LLM Application Design — Office Hours</span>
+              <span class="upcoming-time">Wed, 2:00 PM — 3:00 PM</span>
+            </div>
+            <button class="join-btn ended">Ended</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSES -->
+    <div class="view" id="view-courses">
+      <div class="dash-header">
+        <div class="dash-greeting">All Courses</div>
+        <div class="dash-sub">Browse and enroll in system paths.</div>
+      </div>
+      <div class="courses-grid" id="coursesGrid"></div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="view" id="view-notes">
+      <div class="dash-header">
+        <div class="dash-greeting">Class Notes</div>
+        <div class="dash-sub">Capture and review your build notes per course.</div>
+      </div>
+      <div class="notes-header">
+        <div class="notes-filter">
+          <select id="notesFilter" onchange="renderNotes()">
+            <option value="all">All Courses</option>
+            <option value="AI Agent Engineering">AI Agent Engineering</option>
+            <option value="AI Automation Systems">AI Automation Systems</option>
+            <option value="LLM Application Design">LLM Application Design</option>
+            <option value="Data Intelligence Systems">Data Intelligence Systems</option>
+          </select>
+        </div>
+        <button class="note-add-btn" onclick="openNoteModal()">+ New Note</button>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+
+    <!-- RECORDINGS -->
+    <div class="view" id="view-recordings">
+      <div class="dash-header">
+        <div class="dash-greeting">Class Recordings</div>
+        <div class="dash-sub">Access all session recordings and project demos.</div>
+      </div>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="view" id="view-projects">
+      <div class="dash-header">
+        <div class="dash-greeting">Project Building Area</div>
+        <div class="dash-sub">Track and submit your build projects.</div>
+      </div>
+      <div class="proj-grid" id="projGrid"></div>
+      <div class="proj-submit-area" id="projSubmitArea">
+        <div class="proj-submit-title">Submit Build Artifact</div>
+        <div class="proj-submit-field">
+          <input type="text" id="submitProject" placeholder="Project name" />
+        </div>
+        <div class="proj-submit-field">
+          <input type="text" id="submitLink" placeholder="GitHub / demo link" />
+        </div>
+        <div class="proj-submit-field">
+          <textarea id="submitNotes" placeholder="Build notes, approach, challenges..."></textarea>
+        </div>
+        <button class="enroll-btn" onclick="submitProject()">Submit Artifact</button>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="view" id="view-jobs">
+      <div class="dash-header">
+        <div class="dash-greeting">Opportunities</div>
+        <div class="dash-sub">Apply to companies looking for AI engineering talent.</div>
+      </div>
+      <div class="job-grid" id="jobGrid"></div>
+      <div style="margin-top:20px;font-size:12px;opacity:0.3;text-align:center;">More opportunities added weekly.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== NOTE MODAL ===== -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal-box">
+    <div class="modal-title">New Note</div>
+    <div class="modal-field">
+      <label>COURSE</label>
+      <select id="noteCourse">
+        <option value="AI Agent Engineering">AI Agent Engineering</option>
+        <option value="AI Automation Systems">AI Automation Systems</option>
+        <option value="LLM Application Design">LLM Application Design</option>
+        <option value="Data Intelligence Systems">Data Intelligence Systems</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>NOTE</label>
+      <textarea id="noteText" placeholder="Write your note here..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeNoteModal()">Cancel</button>
+      <button class="modal-btn save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LIVE CLASS MODAL ===== -->
+<div class="modal-overlay live-modal" id="liveModal">
+  <div class="modal-box">
+    <div class="live-status">● LIVE</div>
+    <div class="live-title" id="liveTitle">Class Name</div>
+    <div class="live-instructor" id="liveInfo">Details</div>
+    <a class="live-join-link" id="liveLink" href="#" target="_blank">Open Live Session →</a>
+    <br/><br/>
+    <button class="modal-btn cancel" onclick="closeLiveModal()" style="margin-top:12px;">Close</button>
+  </div>
+</div>
+
+<!-- ===== CERTIFICATE MODAL ===== -->
+<div class="modal-overlay cert-modal" id="certModal">
+  <div class="modal-box">
+    <div class="cert-preview" id="certPreview">
+      <div class="cert-preview-logo">ShineBlue</div>
+      <div class="cert-preview-sub">ACADEMY</div>
+      <div class="cert-preview-line"></div>
+      <div class="cert-preview-body">This certifies that</div>
+      <div class="cert-preview-name" id="certName">Student Name</div>
+      <div class="cert-preview-body">has successfully completed</div>
+      <div class="cert-preview-course" id="certCourse">Course Name</div>
+      <div class="cert-preview-line"></div>
+      <div class="cert-preview-footer">ISSUED BY SHINEBLUE ACADEMY</div>
+    </div>
+    <button class="dl-btn" onclick="downloadCertificate()">Download Certificate ↓</button>
+    <br/><br/>
+    <button class="modal-btn cancel" onclick="document.getElementById('certModal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<!-- ===== APPLICATION MODAL ===== -->
+<div class="modal-overlay app-modal" id="appModal">
+  <div class="modal-box">
+    <div class="app-status" id="appStatus">● APPLICATION SUBMITTED</div>
+    <div style="font-size:16px;font-weight:500;margin-bottom:4px;" id="appRole">Role</div>
+    <div style="font-size:13px;opacity:0.5;margin-bottom:14px;" id="appCompany">Company</div>
+    <div style="font-size:13px;opacity:0.7;line-height:1.6;margin-bottom:16px;">Your application has been received. The team will review your portfolio and profile.</div>
+    <div style="padding:12px 14px;background:rgba(0,180,255,0.04);border-radius:8px;font-size:12px;opacity:0.5;line-height:1.5;margin-bottom:16px;">
+      This is a demo. In production, your ShineBlue profile, completed projects, and skill data would be attached to this application.
+    </div>
+    <button class="modal-btn cancel" onclick="document.getElementById('appModal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===== DATA ===== */
+const COURSES = [
+  {
+    id:'c1', title:'AI Agent Engineering',
+    desc:'Build autonomous agents that perceive, reason, and execute complex multi-step tasks.',
+    enrolled:true, progress:60
+  },
+  {
+    id:'c2', title:'AI Automation Systems',
+    desc:'Automate repetitive workflows using intelligent process design and execution.',
+    enrolled:true, progress:25
+  },
+  {
+    id:'c3', title:'LLM Application Design',
+    desc:'Design and deploy LLM-powered applications at scale with proper architecture.',
+    enrolled:false, progress:0
+  },
+  {
+    id:'c4', title:'Data Intelligence Systems',
+    desc:'Build data pipelines and intelligence layers for real-time decision systems.',
+    enrolled:false, progress:0
+  }
+];
+
+const RECORDINGS = [
+  {course:'AI Agent Engineering', title:'Agent Architecture Deep Dive', dur:'42 min', thumb:'🎥'},
+  {course:'AI Agent Engineering', title:'Tool-Use Patterns in Practice', dur:'38 min', thumb:'🎥'},
+  {course:'AI Automation Systems', title:'Workflow Design Principles', dur:'55 min', thumb:'🎥'},
+  {course:'AI Automation Systems', title:'Building Automation Pipelines', dur:'47 min', thumb:'🎥'},
+  {course:'LLM Application Design', title:'Prompt Engineering for Production', dur:'34 min', thumb:'🎥'},
+  {course:'Data Intelligence Systems', title:'Real-Time Data Architecture', dur:'51 min', thumb:'🎥'}
+];
+
+const PROJECTS = [
+  {course:'AI Agent Engineering', title:'Email Classification Agent', desc:'Classify and respond to emails using an AI agent.', status:'in-progress'},
+  {course:'AI Automation Systems', title:'Invoice Processing Pipeline', desc:'Automate invoice extraction and categorization.', status:'in-progress'},
+  {course:'AI Agent Engineering', title:'Research Synthesis Tool', desc:'Agent that gathers and summarizes research.', status:'completed'}
+];
+
+const JOBS = [
+  {id:'j1', company:'NeuralStack', role:'AI Engineer', location:'Remote — US', desc:'Build and deploy AI agents for enterprise automation workflows. Work with LLMs, vector databases, and agent orchestration.'},
+  {id:'j2', company:'DataForge Labs', role:'ML Ops Engineer', location:'San Francisco, CA', desc:'Design ML infrastructure and CI/CD pipelines for production model deployment. Focus on monitoring and reliability.'},
+  {id:'j3', company:'Synthwave AI', role:'LLM Application Developer', location:'Remote — Global', desc:'Develop LLM-powered products using retrieval-augmented generation, prompt engineering, and evals.'},
+  {id:'j4', company:'CoreAutomata', role:'Automation Systems Engineer', location:'New York, NY', desc:'Design intelligent automation systems for financial services. Work with AI agents and workflow engines.'}
+];
+
+let appliedJobs = [];
+
+/* ===== AUTH ===== */
+function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  if(email && pass){
+    document.getElementById('userDisplay').textContent = email;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('portal').classList.add('active');
+    initPortal();
+  }
+}
+
+function handleLogout(){
+  document.getElementById('portal').classList.remove('active');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+/* ===== VIEWS ===== */
+function switchView(name, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+/* ===== DASHBOARD ===== */
+function initPortal(){
+  renderCourses();
+  renderNotes();
+  renderRecordings();
+  renderProjects();
+  renderJobs();
+}
+
+/* ===== COURSES ===== */
+function renderCourses(){
+  const g = document.getElementById('coursesGrid');
+  g.innerHTML = COURSES.map(c=>`
+    <div class="course-card">
+      <div class="course-card-top">
+        <div class="course-card-title">${c.title}</div>
+        <span class="course-card-badge ${c.enrolled?'enrolled':'available'}">${c.enrolled?'ENROLLED':'AVAILABLE'}</span>
+      </div>
+      <div class="course-card-desc">${c.desc}</div>
+      ${c.enrolled ? `
+        <div class="progress-bar"><div class="progress-fill" style="width:${c.progress}%"></div></div>
+        <span class="progress-pct">${c.progress}% complete</span>
+        ${c.progress >= 100 ? `
+          <div><button class="cert-btn" onclick="showCertificate('${c.title}')">Download Certificate</button></div>
+        ` : `
+          <div><button class="complete-btn" onclick="markComplete('${c.id}')">Mark Complete</button></div>
+        `}
+      ` : `
+        <button class="enroll-btn" onclick="enrollCourse('${c.id}')">Enroll Now</button>
+      `}
+    </div>
+  `).join('');
+}
+
+function enrollCourse(id){
+  const c = COURSES.find(x=>x.id===id);
+  if(c){c.enrolled=true; c.progress=5; renderCourses();}
+}
+
+/* ===== NOTES (localStorage) ===== */
+function getNotes(){
+  try{return JSON.parse(localStorage.getItem('sb_notes'))||[];}catch{return [];}
+}
+function saveNotes(notes){
+  localStorage.setItem('sb_notes',JSON.stringify(notes));
+}
+
+function renderNotes(){
+  const notes = getNotes();
+  const filter = document.getElementById('notesFilter').value;
+  const list = document.getElementById('notesList');
+  const filtered = filter==='all' ? notes : notes.filter(n=>n.course===filter);
+  if(filtered.length===0){
+    list.innerHTML = '<div style="opacity:0.35;font-size:13px;padding:20px 0;">No notes yet. Add your first note.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map((n,i)=>`
+    <div class="note-item">
+      <div class="note-item-top">
+        <span class="note-item-course">${n.course}</span>
+        <button class="note-item-del" onclick="deleteNote(${n._idx})">✕</button>
+      </div>
+      <div class="note-item-text">${n.text}</div>
+      <div class="note-item-date">${n.date}</div>
+    </div>
+  `).join('');
+}
+
+function openNoteModal(){
+  document.getElementById('noteModal').classList.add('open');
+  document.getElementById('noteText').value = '';
+}
+
+function closeNoteModal(){
+  document.getElementById('noteModal').classList.remove('open');
+}
+
+function saveNote(){
+  const course = document.getElementById('noteCourse').value;
+  const text = document.getElementById('noteText').value.trim();
+  if(!text) return;
+  const notes = getNotes();
+  notes.push({course,text,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),_idx:Date.now()});
+  saveNotes(notes);
+  closeNoteModal();
+  renderNotes();
+}
+
+function deleteNote(idx){
+  let notes = getNotes();
+  notes = notes.filter(n=>n._idx!==idx);
+  saveNotes(notes);
+  renderNotes();
+}
+
+/* ===== RECORDINGS ===== */
+function renderRecordings(){
+  const g = document.getElementById('recGrid');
+  g.innerHTML = RECORDINGS.map(r=>`
+    <div class="rec-card" onclick="alert('Demo: Playing \"${r.title}\"')">
+      <div class="rec-thumb">${r.thumb}</div>
+      <div class="rec-course">${r.course}</div>
+      <div class="rec-title">${r.title}</div>
+      <div class="rec-dur">${r.dur}</div>
+    </div>
+  `).join('');
+}
+
+/* ===== PROJECTS ===== */
+function renderProjects(){
+  const g = document.getElementById('projGrid');
+  g.innerHTML = PROJECTS.map(p=>`
+    <div class="proj-card">
+      <div class="proj-card-label">${p.course}</div>
+      <div class="proj-card-title">${p.title}</div>
+      <div class="proj-card-desc">${p.desc}</div>
+      <span class="proj-status ${p.status}">${p.status==='in-progress'?'IN PROGRESS':'COMPLETED'}</span>
+    </div>
+  `).join('');
+}
+
+function submitProject(){
+  const name = document.getElementById('submitProject').value.trim();
+  const link = document.getElementById('submitLink').value.trim();
+  const notes = document.getElementById('submitNotes').value.trim();
+  if(!name){alert('Enter a project name.');return;}
+  PROJECTS.push({course:'Submitted',title:name,desc:link?'Link: '+link:notes,status:'completed'});
+  document.getElementById('submitProject').value='';
+  document.getElementById('submitLink').value='';
+  document.getElementById('submitNotes').value='';
+  renderProjects();
+}
+
+/* ===== COURSE COMPLETION ===== */
+function markComplete(id){
+  const c = COURSES.find(x=>x.id===id);
+  if(c){c.progress=100; renderCourses();}
+}
+
+/* ===== CERTIFICATE ===== */
+function showCertificate(courseTitle){
+  const email = document.getElementById('userDisplay').textContent;
+  const name = email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+  document.getElementById('certName').textContent = name;
+  document.getElementById('certCourse').textContent = courseTitle;
+  document.getElementById('certModal').classList.add('open');
+}
+
+function downloadCertificate(){
+  const cert = document.getElementById('certPreview');
+  const name = document.getElementById('certName').textContent;
+  const course = document.getElementById('certCourse').textContent;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 800;
+  canvas.height = 560;
+  const ctx = canvas.getContext('2d');
+
+  /* Background */
+  const grad = ctx.createLinearGradient(0,0,800,560);
+  grad.addColorStop(0,'#0a1628');
+  grad.addColorStop(1,'#0f1e36');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,800,560);
+
+  /* Border glow */
+  ctx.strokeStyle = 'rgba(0,180,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(30,30,740,500);
+
+  /* Inner border */
+  ctx.strokeStyle = 'rgba(0,180,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40,40,720,480);
+
+  /* Logo */
+  ctx.fillStyle = 'white';
+  ctx.font = '28px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ShineBlue', 400, 110);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '11px Inter, sans-serif';
+  ctx.letterSpacing = '2px';
+  ctx.fillText('ACADEMY', 400, 135);
+
+  /* Line */
+  ctx.strokeStyle = 'rgba(0,180,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(340,155);
+  ctx.lineTo(460,155);
+  ctx.stroke();
+
+  /* Body */
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '14px Inter, sans-serif';
+  ctx.fillText('This certifies that', 400, 200);
+
+  ctx.fillStyle = 'white';
+  ctx.font = '32px Inter, sans-serif';
+  ctx.fontWeight = '500';
+  ctx.fillText(name, 400, 250);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '14px Inter, sans-serif';
+  ctx.fillText('has successfully completed', 400, 285);
+
+  ctx.fillStyle = 'rgba(0,180,255,0.8)';
+  ctx.font = '20px Inter, sans-serif';
+  ctx.fillText(course, 400, 325);
+
+  /* Footer line */
+  ctx.strokeStyle = 'rgba(0,180,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(340,370);
+  ctx.lineTo(460,370);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.font = '10px Inter, sans-serif';
+  ctx.fillText('ISSUED BY SHINEBLUE ACADEMY', 400, 400);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.font = '10px Inter, sans-serif';
+  ctx.fillText(new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}), 400, 420);
+
+  /* Download */
+  const link = document.createElement('a');
+  link.download = `ShineBlue_Certificate_${course.replace(/\s/g,'_')}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+/* ===== JOBS ===== */
+function renderJobs(){
+  const g = document.getElementById('jobGrid');
+  g.innerHTML = JOBS.map(j=>`
+    <div class="job-card">
+      <div class="job-card-company">${j.company}</div>
+      <div class="job-card-title">${j.role}</div>
+      <div class="job-card-location">${j.location}</div>
+      <div class="job-card-desc">${j.desc}</div>
+      <button class="apply-btn ${appliedJobs.includes(j.id)?'applied':''}" onclick="applyToJob('${j.id}')" ${appliedJobs.includes(j.id)?'disabled':''}>${appliedJobs.includes(j.id)?'Applied':'Apply Now'}</button>
+    </div>
+  `).join('');
+}
+
+function applyToJob(id){
+  const j = JOBS.find(x=>x.id===id);
+  if(!j || appliedJobs.includes(id)) return;
+  appliedJobs.push(id);
+  document.getElementById('appRole').textContent = j.role;
+  document.getElementById('appCompany').textContent = j.company;
+  document.getElementById('appModal').classList.add('open');
+  renderJobs();
+}
+function openLiveClass(course, session, time, url){
+  document.getElementById('liveTitle').textContent = course + ' — ' + session;
+  document.getElementById('liveInfo').textContent = time;
+  document.getElementById('liveLink').href = url;
+  document.getElementById('liveModal').classList.add('open');
+}
+
+function closeLiveModal(){
+  document.getElementById('liveModal').classList.remove('open');
+}
+
+/* Close modals on overlay click */
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{
+    if(e.target===m) m.classList.remove('open');
+  });
+});
+
+/* Enter key triggers login */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !document.getElementById('portal').classList.contains('active')){
+    handleLogin();
+  }
+});
+</script>
+</body>
+</html>

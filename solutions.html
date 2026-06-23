@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShineBlue — Intelligence Systems</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Inter, sans-serif;
+}
+
+body{
+  background:#0a1628;
+  color:white;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+#progress{
+  position:fixed;
+  top:0;
+  left:0;
+  width:0;
+  height:2px;
+  background:rgba(0,180,255,0.4);
+  z-index:20;
+  transition:width 0.1s linear;
+}
+
+#mouseGlow{
+  position:fixed;
+  width:500px;
+  height:500px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  background:radial-gradient(circle, rgba(0,180,255,0.06), transparent 70%);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  transition:opacity 0.6s;
+}
+
+#mouseGlow.show{
+  opacity:1;
+}
+
+.bg{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(0,180,255,0.10), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(120,80,255,0.06), transparent 50%);
+  z-index:0;
+}
+
+#net{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  opacity:0.30;
+  pointer-events:none;
+}
+
+.ai-panel{
+  position:fixed;
+  right:0;
+  top:0;
+  width:35%;
+  height:100vh;
+  z-index:1;
+  pointer-events:none;
+}
+
+#dna{
+  width:100%;
+  height:100%;
+}
+
+.content{
+  width:60%;
+  position:relative;
+  z-index:2;
+}
+
+.nav{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:88%;
+  max-width:1100px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 18px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:999px;
+  backdrop-filter:blur(22px);
+  z-index:10;
+}
+
+.nav a{
+  color:white;
+  text-decoration:none;
+  opacity:0.7;
+  margin:0 10px;
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav a:hover{
+  opacity:1;
+}
+
+.sys-state{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 18px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  backdrop-filter:blur(16px);
+  z-index:10;
+  font-size:11px;
+  opacity:0.5;
+  letter-spacing:1px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:0.5s ease;
+}
+
+.sys-dot{
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#00b4ff;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:1;}
+  50%{opacity:0.3;}
+}
+
+/* ===== SECTIONS ===== */
+.section{
+  padding:100px 10% 120px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+}
+
+.section.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.hero{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 10%;
+  padding-top:60px;
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s cubic-bezier(.2,.8,.2,1);
+}
+
+.hero.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+h1{
+  font-size:52px;
+  font-weight:500;
+  letter-spacing:-1px;
+  max-width:700px;
+  line-height:1.2;
+}
+
+.hero-sub{
+  margin-top:20px;
+  max-width:580px;
+  opacity:0.65;
+  line-height:1.7;
+  font-size:15px;
+}
+
+.label{
+  font-size:11px;
+  letter-spacing:2px;
+  opacity:0.4;
+  margin-bottom:16px;
+}
+
+.title{
+  font-size:38px;
+  font-weight:500;
+  max-width:700px;
+  line-height:1.2;
+}
+
+.text{
+  margin-top:20px;
+  max-width:600px;
+  opacity:0.65;
+  line-height:1.8;
+  font-size:15px;
+}
+
+.text + .text{
+  margin-top:12px;
+}
+
+/* ===== SYSTEM PARAMETER BADGE ===== */
+.sys-badge{
+  position:absolute;
+  right:0;
+  top:120px;
+  padding:8px 14px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  text-align:right;
+  min-width:100px;
+}
+
+.sys-badge-label{
+  font-size:9px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:2px;
+}
+
+.sys-badge-val{
+  font-size:20px;
+  font-weight:500;
+  letter-spacing:-0.5px;
+  color:rgba(0,180,255,0.8);
+}
+
+.sys-badge-sub{
+  font-size:10px;
+  opacity:0.4;
+  margin-top:2px;
+}
+
+/* ===== SYSTEM NOTE ===== */
+.sys-note{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  margin:28px 0 0;
+  padding:14px 18px;
+  background:rgba(0,180,255,0.04);
+  border-left:2px solid rgba(0,180,255,0.25);
+  border-radius:0 8px 8px 0;
+  max-width:600px;
+}
+
+.sys-note-icon{
+  font-size:10px;
+  opacity:0.4;
+  letter-spacing:1px;
+  white-space:nowrap;
+  line-height:1.5;
+}
+
+.sys-note-text{
+  font-size:13px;
+  opacity:0.6;
+  line-height:1.5;
+}
+
+/* ===== PROCESS PIPELINE ===== */
+.pipeline{
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin-top:32px;
+  max-width:620px;
+}
+
+.pipe-step{
+  flex:1;
+  text-align:center;
+  padding:16px 6px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-right:none;
+  position:relative;
+}
+
+.pipe-step:first-child{
+  border-radius:8px 0 0 8px;
+}
+
+.pipe-step:last-child{
+  border-right:1px solid rgba(255,255,255,0.06);
+  border-radius:0 8px 8px 0;
+}
+
+.pipe-step-icon{
+  font-size:11px;
+  opacity:0.4;
+  letter-spacing:1px;
+  margin-bottom:6px;
+}
+
+.pipe-step-label{
+  font-size:12px;
+  font-weight:500;
+}
+
+.pipe-step-arrow{
+  width:24px;
+  text-align:center;
+  flex-shrink:0;
+  opacity:0.25;
+  font-size:14px;
+}
+
+/* ===== CAPABILITIES GRID ===== */
+.cap-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:24px;
+  max-width:600px;
+}
+
+.cap-item{
+  padding:16px 18px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:10px;
+}
+
+.cap-item-title{
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:6px;
+}
+
+.cap-item-desc{
+  font-size:12px;
+  opacity:0.5;
+  line-height:1.5;
+}
+
+/* ===== METRICS ===== */
+.metrics{
+  display:flex;
+  gap:40px;
+  margin-top:28px;
+  max-width:600px;
+}
+
+.metric-val{
+  font-size:32px;
+  font-weight:500;
+  letter-spacing:-1px;
+}
+
+.metric-label{
+  font-size:12px;
+  opacity:0.5;
+  margin-top:4px;
+}
+
+/* COMPARISON TABLE */
+.comparison{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  margin-top:28px;
+  max-width:600px;
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.comp-col{
+  padding:18px 20px;
+}
+
+.comp-col:first-child{
+  background:rgba(255,255,255,0.02);
+  border-right:1px solid rgba(255,255,255,0.06);
+}
+
+.comp-label{
+  font-size:10px;
+  letter-spacing:1px;
+  opacity:0.3;
+  margin-bottom:10px;
+}
+
+.comp-item{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 0;
+  font-size:13px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+
+.comp-item:last-child{
+  border-bottom:none;
+}
+
+.comp-item-name{
+  opacity:0.5;
+}
+
+.comp-item-val{
+  font-weight:500;
+}
+
+.comp-item-val.neg{
+  opacity:0.35;
+}
+
+.comp-item-val.pos{
+  color:rgba(0,200,150,0.8);
+}
+
+/* ===== CTA ===== */
+.cta-btn{
+  display:inline-block;
+  margin-top:28px;
+  padding:10px 16px;
+  border-radius:999px;
+  background:rgba(0,180,255,0.15);
+  border:1px solid rgba(0,180,255,0.3);
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.cta-btn:hover{
+  background:rgba(0,180,255,0.25);
+}
+
+/* ===== CONTEXT CARDS ===== */
+.context-card{
+  position:fixed;
+  left:55%;
+  width:200px;
+  padding:12px 14px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px;
+  backdrop-filter:blur(16px);
+  opacity:0;
+  transform:translateY(8px);
+  transition:0.6s ease;
+  pointer-events:none;
+  z-index:3;
+}
+
+.context-card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.context-title{
+  font-size:10px;
+  opacity:0.4;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+
+.context-text{
+  font-size:12px;
+  line-height:1.5;
+  opacity:0.7;
+}
+
+#c1{ top:22%; }
+#c2{ top:40%; }
+#c3{ top:58%; }
+#c4{ top:76%; }
+
+@media(max-width:1100px){
+  .ai-panel{display:none;}
+  .content{width:100%;}
+  .context-card{display:none;}
+  .sys-badge{display:none;}
+}
+@media(max-width:900px){
+  .cap-grid{grid-template-columns:1fr;}
+  .metrics{flex-direction:column;gap:20px;}
+  .pipeline{flex-direction:column;gap:8px;}
+  .pipe-step-arrow{transform:rotate(90deg);}
+  .pipe-step{border-right:1px solid rgba(255,255,255,0.06);border-radius:8px;}
+  .comparison{grid-template-columns:1fr;}
+  .comp-col:first-child{border-right:none;border-bottom:1px solid rgba(255,255,255,0.06);}
+  h1{font-size:36px;}
+  .title{font-size:28px;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="progress"></div>
+<div id="mouseGlow"></div>
+
+<div class="bg"></div>
+<canvas id="net"></canvas>
+
+<div class="ai-panel">
+  <canvas id="dna"></canvas>
+</div>
+
+<div class="nav">
+  <div style="font-weight:500;cursor:pointer;" onclick="location='index.html'">ShineBlue</div>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="solutions.html" style="opacity:1;">Solutions</a>
+    <a href="academy.html">Academy</a>
+    <a href="work.html">Work</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</div>
+
+<div class="context-card" id="c1">
+  <div class="context-title">SYSTEM STATE</div>
+  <div class="context-text">Fragmented workflows reduce throughput by 40–60% across organizations</div>
+</div>
+<div class="context-card" id="c2">
+  <div class="context-title">ARCHITECTURE</div>
+  <div class="context-text">Closed-loop: input → process → decide → execute → feedback</div>
+</div>
+<div class="context-card" id="c3">
+  <div class="context-title">CAPABILITIES</div>
+  <div class="context-text">Three layers: automation, autonomous agents, custom platforms</div>
+</div>
+<div class="context-card" id="c4">
+  <div class="context-title">MEASURED IMPACT</div>
+  <div class="context-text">50–70% reduction in operational overhead after deployment</div>
+</div>
+
+<div class="sys-state">
+  <span class="sys-dot"></span>
+  <span id="sysLabel">SYSTEM IDLE</span>
+</div>
+
+<div class="content">
+
+  <!-- HERO -->
+  <div class="hero" id="s0">
+    <h1>Intelligence systems that remove operational inefficiency.</h1>
+    <div class="hero-sub">
+      We design unified architectures — AI automation, autonomous agents, and custom platforms — that close the gap between capability and execution.
+    </div>
+  </div>
+
+  <!-- PROBLEM -->
+  <div class="section" id="s1">
+    <div class="sys-badge">
+      <div class="sys-badge-label">SYSTEM LAG</div>
+      <div class="sys-badge-val">40-60%</div>
+      <div class="sys-badge-sub">throughput loss</div>
+    </div>
+
+    <div class="label">PROBLEM</div>
+    <div class="title">Workflows are fragmented. Systems don't communicate.</div>
+    <div class="text">
+      Most organizations run on disconnected tools, manual handoffs, and siloed data. The average enterprise uses over 180 distinct tools — most without meaningful integration.
+    </div>
+    <div class="text">
+      The result is operational drag that compounds at every layer: delayed decisions, duplicated effort, and systems that fight each other instead of working together.
+    </div>
+    <div class="sys-note">
+      <span class="sys-note-icon">SYS NOTE</span>
+      <span class="sys-note-text">Point solutions solve isolated symptoms. The cost is hidden in compounding friction.</span>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="section" id="s2">
+    <div class="sys-badge">
+      <div class="sys-badge-label">LOOP STATE</div>
+      <div class="sys-badge-val">CLOSED</div>
+      <div class="sys-badge-sub">5-stage cycle</div>
+    </div>
+
+    <div class="label">ARCHITECTURE</div>
+    <div class="title">Closed-loop design. Not point solutions.</div>
+    <div class="text">
+      Every system we build follows a unified architecture: input is captured, processed through intelligence layers, decisions are executed, and outcomes feed back into the loop. No piece operates in isolation.
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-step-icon">01</div>
+        <div class="pipe-step-label">Input</div>
+      </div>
+      <div class="pipe-step-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">02</div>
+        <div class="pipe-step-label">Process</div>
+      </div>
+      <div class="pipe-step-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">03</div>
+        <div class="pipe-step-label">Decide</div>
+      </div>
+      <div class="pipe-step-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">04</div>
+        <div class="pipe-step-label">Execute</div>
+      </div>
+      <div class="pipe-step-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-step-icon">05</div>
+        <div class="pipe-step-label">Feedback</div>
+      </div>
+    </div>
+
+    <div class="sys-note">
+      <span class="sys-note-icon">SYS NOTE</span>
+      <span class="sys-note-text">Open loops create technical debt. Closed loops create compounding returns.</span>
+    </div>
+  </div>
+
+  <!-- CAPABILITIES -->
+  <div class="section" id="s3">
+    <div class="sys-badge">
+      <div class="sys-badge-label">STACK</div>
+      <div class="sys-badge-val">4</div>
+      <div class="sys-badge-sub">capability layers</div>
+    </div>
+
+    <div class="label">CAPABILITIES</div>
+    <div class="title">Four layers of intelligence infrastructure.</div>
+    <div class="text">
+      We build systems that span the full automation spectrum — from repetitive task elimination to autonomous decision execution.
+    </div>
+    <div class="cap-grid">
+      <div class="cap-item">
+        <div class="cap-item-title">AI Automation</div>
+        <div class="cap-item-desc">Eliminate repetitive business workflows with intelligent process automation</div>
+      </div>
+      <div class="cap-item">
+        <div class="cap-item-title">AI Agents</div>
+        <div class="cap-item-desc">Autonomous systems that perceive, reason, and execute complex multi-step tasks</div>
+      </div>
+      <div class="cap-item">
+        <div class="cap-item-title">Custom Software</div>
+        <div class="cap-item-desc">Internal tools, dashboards, and platforms purpose-built for operational scale</div>
+      </div>
+      <div class="cap-item">
+        <div class="cap-item-title">System Integration</div>
+        <div class="cap-item-desc">Connect existing infrastructure into a unified intelligence layer with real-time sync</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT -->
+  <div class="section" id="s4">
+    <div class="sys-badge">
+      <div class="sys-badge-label">EFFICIENCY</div>
+      <div class="sys-badge-val">3.2x</div>
+      <div class="sys-badge-sub">avg. improvement</div>
+    </div>
+
+    <div class="label">IMPACT</div>
+    <div class="title">Measurable efficiency gains at every layer.</div>
+    <div class="text">
+      Every deployment is benchmarked against operational baselines. We track time saved, cost reduced, and throughput increased — before and after.
+    </div>
+
+    <div class="comparison">
+      <div class="comp-col">
+        <div class="comp-label">BEFORE</div>
+        <div class="comp-item">
+          <span class="comp-item-name">Manual handoffs</span>
+          <span class="comp-item-val neg">18/day</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">Processing time</span>
+          <span class="comp-item-val neg">4.2 hrs</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">Error rate</span>
+          <span class="comp-item-val neg">12%</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">System latency</span>
+          <span class="comp-item-val neg">2.4 min</span>
+        </div>
+      </div>
+      <div class="comp-col">
+        <div class="comp-label">AFTER</div>
+        <div class="comp-item">
+          <span class="comp-item-name">Manual handoffs</span>
+          <span class="comp-item-val pos">2/day</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">Processing time</span>
+          <span class="comp-item-val pos">0.3 hrs</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">Error rate</span>
+          <span class="comp-item-val pos">0.8%</span>
+        </div>
+        <div class="comp-item">
+          <span class="comp-item-name">System latency</span>
+          <span class="comp-item-val pos">4 sec</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div>
+        <div class="metric-val">50–70%</div>
+        <div class="metric-label">Operational overhead reduction</div>
+      </div>
+      <div>
+        <div class="metric-val">3–5x</div>
+        <div class="metric-label">Throughput improvement</div>
+      </div>
+      <div>
+        <div class="metric-val">90%+</div>
+        <div class="metric-label">Task accuracy rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="section" id="s5">
+    <div class="label">NEXT STEP</div>
+    <div class="title">Ready to close the loop?</div>
+    <div class="text">
+      We work with engineering teams and operations leaders to design systems that eliminate inefficiency at every layer. Initial consultation is complementary.
+    </div>
+    <div class="cta-btn">Book a call</div>
+    <div style="margin-top:14px;font-size:12px;opacity:0.35;">
+      or email hello@shineblue.io
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+const c = document.getElementById("net");
+const cx = c.getContext("2d");
+let w,h,nodes=[],mouse={x:null,y:null};
+
+function resize(){
+  w=c.width=window.innerWidth;
+  h=c.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+document.addEventListener("mousemove", (e)=>{
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+document.addEventListener("mouseleave", ()=>{
+  mouse.x = null;
+  mouse.y = null;
+});
+
+function Node(){
+  this.x=Math.random()*w;
+  this.y=Math.random()*h;
+  this.vx=(Math.random()-0.5)*0.5;
+  this.vy=(Math.random()-0.5)*0.5;
+  this.origVx=this.vx;
+  this.origVy=this.vy;
+}
+
+Node.prototype.update=function(){
+  if(mouse.x !== null && mouse.y !== null){
+    const dx = mouse.x - this.x;
+    const dy = mouse.y - this.y;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+    if(dist < 200){
+      const force = (200 - dist) / 200 * 0.15;
+      this.vx += dx / dist * force;
+      this.vy += dy / dist * force;
+    }
+  }
+  this.vx += (this.origVx - this.vx) * 0.01;
+  this.vy += (this.origVy - this.vy) * 0.01;
+  this.x+=this.vx; this.y+=this.vy;
+  if(this.x<0||this.x>w) this.vx*=-1;
+  if(this.y<0||this.y>h) this.vy*=-1;
+};
+
+for(let i=0;i<70;i++) nodes.push(new Node());
+
+function drawNet(){
+  cx.clearRect(0,0,w,h);
+  for(let n of nodes){
+    n.update();
+    cx.beginPath();
+    cx.arc(n.x,n.y,1.2,0,Math.PI*2);
+    cx.fillStyle="rgba(0,180,255,0.6)";
+    cx.fill();
+  }
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      let dx=nodes[i].x-nodes[j].x;
+      let dy=nodes[i].y-nodes[j].y;
+      let d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        cx.beginPath();
+        cx.strokeStyle=`rgba(0,180,255,${1-d/120})`;
+        cx.lineWidth=0.8;
+        cx.moveTo(nodes[i].x,nodes[i].y);
+        cx.lineTo(nodes[j].x,nodes[j].y);
+        cx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawNet);
+}
+drawNet();
+
+const dna = document.getElementById("dna");
+const dxn = dna.getContext("2d");
+let dw,dh,scrollY=0;
+
+function dnaResize(){
+  dw=dna.width=dna.parentElement.clientWidth;
+  dh=dna.height=window.innerHeight;
+}
+window.addEventListener("resize",dnaResize);
+dnaResize();
+
+function drawDNA(){
+  dxn.clearRect(0,0,dw,dh);
+  const strands=12;
+  const spacing=22;
+  const centerX=dw/2;
+  const offset=scrollY*0.003;
+
+  for(let s=0;s<strands;s++){
+    const yOffset=s*spacing+offset*spacing;
+    for(let y=-40;y<dh+40;y+=3){
+      const t=y*0.02+offset*2;
+      const amp=30+Math.sin(t*0.5+s)*8;
+      const x1=centerX-amp*Math.sin(t+s*0.5);
+      const x2=centerX+amp*Math.sin(t+s*0.5);
+      const alpha=0.15+0.15*Math.sin(t+s*0.3);
+      dxn.beginPath();
+      dxn.moveTo(x1,y+yOffset%(dh+80)-40);
+      dxn.lineTo(x2,y+yOffset%(dh+80)-40);
+      dxn.strokeStyle=`rgba(0,180,255,${alpha*0.3})`;
+      dxn.lineWidth=0.6;
+      dxn.stroke();
+    }
+  }
+  requestAnimationFrame(drawDNA);
+}
+drawDNA();
+
+document.getElementById("mouseGlow").classList.add("show");
+
+/* MOUSE GLOW + PARALLAX */
+const heroEl = document.querySelector(".hero");
+const heroTitle = heroEl?.querySelector("h1");
+const heroSub = heroEl?.querySelector(".hero-sub");
+const bg = document.querySelector(".bg");
+
+document.addEventListener("mousemove", (e)=>{
+  const glow = document.getElementById("mouseGlow");
+  glow.style.left = e.clientX + "px";
+  glow.style.top = e.clientY + "px";
+
+  const x = (e.clientX / window.innerWidth - 0.5) * 2;
+  const y = (e.clientY / window.innerHeight - 0.5) * 2;
+
+  if(heroTitle){
+    heroTitle.style.transform = `translate3d(${x*8}px, ${y*6}px, 0)`;
+  }
+  if(heroSub){
+    heroSub.style.transform = `translate3d(${x*4}px, ${y*3}px, 0)`;
+  }
+  if(bg){
+    bg.style.background = `
+      radial-gradient(circle at ${50+x*8}% ${30+y*8}%, rgba(0,180,255,0.10), transparent 60%),
+      radial-gradient(circle at ${80-x*6}% ${80+y*6}%, rgba(120,80,255,0.06), transparent 50%)
+    `;
+  }
+});
+
+const sections = document.querySelectorAll(".section, .hero");
+const sysLabel = document.getElementById("sysLabel");
+const cards = [
+  document.getElementById("c1"),
+  document.getElementById("c2"),
+  document.getElementById("c3"),
+  document.getElementById("c4")
+];
+
+const stateLabels = [
+  "ANALYZING FRAGMENTATION",
+  "MAPPING ARCHITECTURE",
+  "LOADING CAPABILITIES",
+  "COMPUTING IMPACT",
+  "SYSTEM READY"
+];
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add("show");
+  });
+},{threshold:0.2});
+
+sections.forEach(s=>observer.observe(s));
+
+window.addEventListener("scroll", ()=>{
+  scrollY = window.scrollY;
+  const winH = window.innerHeight;
+  const docHeight = document.documentElement.scrollHeight - winH;
+  const pct = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+  document.getElementById("progress").style.width = pct + "%";
+
+  cards.forEach(c=>c.classList.remove("show"));
+
+  let activeIdx = 0;
+  sections.forEach((sec,i)=>{
+    const rect = sec.getBoundingClientRect();
+    if(rect.top < winH*0.5 && rect.bottom > 0){
+      activeIdx = i;
+    }
+  });
+
+  if(cards[activeIdx]) cards[activeIdx].classList.add("show");
+  if(stateLabels[activeIdx]) sysLabel.textContent = stateLabels[activeIdx];
+
+  dxn.globalAlpha = Math.min(1, 0.4 + scrollY*0.0003);
+});
+
+</script>
+
+</body>
+</html>

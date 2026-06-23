@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShineBlue</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Inter, sans-serif;
+}
+
+body{
+  background:#0a1628;
+  color:white;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* SCROLL PROGRESS */
+#progress{
+  position:fixed;
+  top:0;
+  left:0;
+  width:0;
+  height:2px;
+  background:rgba(0,180,255,0.4);
+  z-index:20;
+  transition:width 0.1s linear;
+}
+
+/* MOUSE GLOW */
+#mouseGlow{
+  position:fixed;
+  width:500px;
+  height:500px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  background:radial-gradient(circle, rgba(0,180,255,0.06), transparent 70%);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  transition:opacity 0.6s;
+}
+
+#mouseGlow.show{
+  opacity:1;
+}
+
+.bg{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(0,180,255,0.10), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(120,80,255,0.06), transparent 50%);
+  z-index:0;
+  transition:background 0.8s;
+}
+
+#net{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  opacity:0.35;
+  pointer-events:none;
+}
+
+.nav{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:88%;
+  max-width:1100px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 18px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:999px;
+  backdrop-filter:blur(22px);
+  z-index:10;
+  opacity:0;
+  transition:0.8s ease;
+}
+
+.nav.show{
+  opacity:1;
+}
+
+.nav span{
+  font-size:13px;
+  opacity:0.7;
+  margin:0 10px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav span:hover{
+  opacity:1;
+}
+
+.hero{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  z-index:2;
+  perspective:1000px;
+}
+
+.logo{
+  width:120px;
+  height:120px;
+  border-radius:26px;
+  background:linear-gradient(145deg,#1b3a5a,#0a1628);
+  box-shadow:0 50px 140px rgba(0,0,0,0.65);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  transition:1s cubic-bezier(.2,.8,.2,1);
+  will-change:transform;
+}
+
+.logo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:inherit;
+}
+
+.logo.moved{
+  position:fixed;
+  top:18px;
+  left:22px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  z-index:11;
+}
+
+#heroTitle{
+  margin-top:28px;
+  font-size:52px;
+  font-weight:500;
+  letter-spacing:-1px;
+  will-change:transform;
+}
+
+#heroSub{
+  margin-top:18px;
+  max-width:620px;
+  opacity:0.65;
+  line-height:1.7;
+  font-size:15px;
+  will-change:transform;
+}
+
+.section{
+  padding:100px 10% 120px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+  z-index:2;
+}
+
+.section.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.label{
+  font-size:11px;
+  letter-spacing:2px;
+  opacity:0.4;
+  margin-bottom:16px;
+}
+
+.title{
+  font-size:38px;
+  font-weight:500;
+  max-width:700px;
+  line-height:1.2;
+}
+
+.text{
+  margin-top:20px;
+  max-width:600px;
+  opacity:0.65;
+  line-height:1.8;
+  font-size:15px;
+}
+
+.text + .text{
+  margin-top:12px;
+}
+
+.sys-badge{
+  position:absolute;
+  right:0;
+  top:120px;
+  padding:8px 14px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  text-align:right;
+  min-width:100px;
+}
+
+.sys-badge-label{
+  font-size:9px;
+  opacity:0.35;
+  letter-spacing:1px;
+  margin-bottom:2px;
+}
+
+.sys-badge-val{
+  font-size:20px;
+  font-weight:500;
+  letter-spacing:-0.5px;
+  color:rgba(0,180,255,0.8);
+}
+
+.sys-badge-sub{
+  font-size:10px;
+  opacity:0.4;
+  margin-top:2px;
+}
+
+.sys-note{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  margin:28px 0 0;
+  padding:14px 18px;
+  background:rgba(0,180,255,0.04);
+  border-left:2px solid rgba(0,180,255,0.25);
+  border-radius:0 8px 8px 0;
+  max-width:600px;
+}
+
+.sys-note-icon{
+  font-size:10px;
+  opacity:0.4;
+  letter-spacing:1px;
+  white-space:nowrap;
+  line-height:1.5;
+}
+
+.sys-note-text{
+  font-size:13px;
+  opacity:0.6;
+  line-height:1.5;
+}
+
+.cap-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:24px;
+  max-width:600px;
+}
+
+.cap-item{
+  padding:16px 18px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:10px;
+}
+
+.cap-item-title{
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:6px;
+}
+
+.cap-item-desc{
+  font-size:12px;
+  opacity:0.5;
+  line-height:1.5;
+}
+
+.metrics{
+  display:flex;
+  gap:40px;
+  margin-top:28px;
+  max-width:700px;
+}
+
+.metric-val{
+  font-size:32px;
+  font-weight:500;
+  letter-spacing:-1px;
+}
+
+.metric-label{
+  font-size:12px;
+  opacity:0.5;
+  margin-top:4px;
+}
+
+.cta-btn{
+  display:inline-block;
+  margin-top:28px;
+  padding:10px 16px;
+  border-radius:999px;
+  background:rgba(0,180,255,0.15);
+  border:1px solid rgba(0,180,255,0.3);
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.cta-btn:hover{
+  background:rgba(0,180,255,0.25);
+}
+
+@media(max-width:900px){
+  .cap-grid{grid-template-columns:1fr;}
+  .metrics{flex-direction:column;gap:20px;}
+  .sys-badge{display:none;}
+  h1{font-size:36px;}
+  .title{font-size:28px;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="mouseGlow"></div>
+
+<div class="bg" id="bg"></div>
+<canvas id="net"></canvas>
+
+<div class="nav" id="nav">
+  <div style="font-weight:500;cursor:pointer;" onclick="location='index.html'">ShineBlue</div>
+  <div>
+    <span onclick="location='solutions.html'">Solutions</span>
+    <span onclick="location='academy.html'">Academy</span>
+    <span onclick="location='work.html'">Work</span>
+    <span onclick="location='contact.html'">Contact</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="logo" id="logo"><img src="logo.jpg" alt="ShineBlue" /></div>
+  <h1 id="heroTitle">Building AI Systems.<br/>Building AI Talent.</h1>
+  <div id="heroSub">We design intelligent automation systems for businesses and train builders through real-world AI/ML execution.</div>
+</div>
+
+<div class="section" id="why">
+  <div class="sys-badge">
+    <div class="sys-badge-label">GAP</div>
+    <div class="sys-badge-val">87%</div>
+    <div class="sys-badge-sub">AI projects stall</div>
+  </div>
+  <div class="label">WHY SHINEBLUE</div>
+  <div class="title">The gap between AI capability and real-world adoption is massive.</div>
+  <div class="text">Businesses struggle to automate operations efficiently. Students struggle to transition into real AI engineering work. The disconnect isn't technology — it's execution.</div>
+  <div class="text">ShineBlue exists to bridge this gap by building production-grade AI systems and training people inside those systems.</div>
+  <div class="sys-note">
+    <span class="sys-note-icon">SYS NOTE</span>
+    <span class="sys-note-text">87% of AI projects never reach production — not because the models fail, but because the systems around them do.</span>
+  </div>
+</div>
+
+<div class="section" id="what">
+  <div class="sys-badge">
+    <div class="sys-badge-label">STACK</div>
+    <div class="sys-badge-val">3</div>
+    <div class="sys-badge-sub">core layers</div>
+  </div>
+  <div class="label">WHAT WE DO</div>
+  <div class="title">We build AI systems that solve real operational problems.</div>
+  <div class="text">Three capability layers designed to work together — from eliminating repetitive workflows to building autonomous decision systems.</div>
+  <div class="cap-grid">
+    <div class="cap-item">
+      <div class="cap-item-title">AI Automation</div>
+      <div class="cap-item-desc">Eliminate repetitive business workflows with intelligent process automation</div>
+    </div>
+    <div class="cap-item">
+      <div class="cap-item-title">AI Agents</div>
+      <div class="cap-item-desc">Autonomous systems that perceive, reason, and execute complex tasks</div>
+    </div>
+    <div class="cap-item">
+      <div class="cap-item-title">Custom Software</div>
+      <div class="cap-item-desc">Internal tools, dashboards, and platforms built for scale</div>
+    </div>
+    <div class="cap-item">
+      <div class="cap-item-title">System Integration</div>
+      <div class="cap-item-desc">Connect existing infrastructure into a unified intelligence layer</div>
+    </div>
+  </div>
+  <div class="cta-btn" onclick="location='solutions.html'">Explore Solutions</div>
+</div>
+
+<div class="section" id="academy">
+  <div class="sys-badge">
+    <div class="sys-badge-label">METHOD</div>
+    <div class="sys-badge-val">80%</div>
+    <div class="sys-badge-sub">project-based</div>
+  </div>
+  <div class="label">ACADEMY</div>
+  <div class="title">We don't teach theory. We teach execution.</div>
+  <div class="text">AI/ML training focused on real systems, real projects, and real deployment environments. Students learn by building production-style AI workflows, not watching tutorials.</div>
+  <div class="text">Every program is structured around hands-on execution — from data pipelines to model deployment to system integration.</div>
+  <div class="cta-btn">Join Academy</div>
+</div>
+
+<div class="section" id="impact">
+  <div class="sys-badge">
+    <div class="sys-badge-label">EFFICIENCY</div>
+    <div class="sys-badge-val">3.2x</div>
+    <div class="sys-badge-sub">avg. improvement</div>
+  </div>
+  <div class="label">IMPACT</div>
+  <div class="title">Real systems built for real organizations.</div>
+  <div class="text">Every engagement is focused on measurable impact — automation efficiency, cost reduction, and workflow optimization. Featured engagement: GGH AI Automation Infrastructure System.</div>
+  <div class="metrics">
+    <div>
+      <div class="metric-val">50–70%</div>
+      <div class="metric-label">Operational overhead reduction</div>
+    </div>
+    <div>
+      <div class="metric-val">3–5x</div>
+      <div class="metric-label">Throughput improvement</div>
+    </div>
+    <div>
+      <div class="metric-val">90%+</div>
+      <div class="metric-label">Task accuracy rate</div>
+    </div>
+  </div>
+  <div class="cta-btn">View Case Study</div>
+</div>
+
+<div class="section" id="cta">
+  <div class="label">NEXT STEP</div>
+  <div class="title">Ready to build?</div>
+  <div class="text">Whether you need a system built or want to learn how to build them yourself — we should talk.</div>
+  <div class="cta-btn">Book a call</div>
+  <div style="margin-top:14px;font-size:12px;opacity:0.35;">or email hello@shineblue.io</div>
+</div>
+
+<script>
+/* INTRO ANIMATION */
+setTimeout(() => {
+  document.getElementById("logo").classList.add("moved");
+  document.getElementById("nav").classList.add("show");
+  document.getElementById("why").classList.add("show");
+  document.getElementById("mouseGlow").classList.add("show");
+}, 900);
+
+/* SCROLL REVEAL */
+const sections = document.querySelectorAll(".section");
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add("show");
+  });
+},{threshold:0.2});
+sections.forEach(s=>observer.observe(s));
+
+/* SCROLL PROGRESS */
+window.addEventListener("scroll", ()=>{
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById("progress").style.width = progress + "%";
+});
+
+/* MOUSE PARALLAX (3D HERO) */
+const logo = document.getElementById("logo");
+const heroTitle = document.getElementById("heroTitle");
+const heroSub = document.getElementById("heroSub");
+const bg = document.getElementById("bg");
+
+document.addEventListener("mousemove", (e)=>{
+  const x = (e.clientX / window.innerWidth - 0.5) * 2;
+  const y = (e.clientY / window.innerHeight - 0.5) * 2;
+
+  if(!logo.classList.contains("moved")){
+    logo.style.transform = `translate3d(${x*20}px, ${y*15}px, 0)`;
+    heroTitle.style.transform = `translate3d(${x*10}px, ${y*8}px, 0)`;
+    heroSub.style.transform = `translate3d(${x*6}px, ${y*5}px, 0)`;
+  }
+
+  bg.style.background = `
+    radial-gradient(circle at ${50+x*8}% ${30+y*8}%, rgba(0,180,255,0.10), transparent 60%),
+    radial-gradient(circle at ${80-x*6}% ${80+y*6}%, rgba(120,80,255,0.06), transparent 50%)
+  `;
+
+  const glow = document.getElementById("mouseGlow");
+  glow.style.left = e.clientX + "px";
+  glow.style.top = e.clientY + "px";
+});
+
+/* INTERACTIVE NEURAL NET */
+const canvas = document.getElementById("net");
+const ctx = canvas.getContext("2d");
+let w,h,nodes=[],mouse={x:null,y:null};
+
+function resize(){
+  w=canvas.width=window.innerWidth;
+  h=canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+document.addEventListener("mousemove", (e)=>{
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+document.addEventListener("mouseleave", ()=>{
+  mouse.x = null;
+  mouse.y = null;
+});
+
+function Node(){
+  this.x=Math.random()*w;
+  this.y=Math.random()*h;
+  this.vx=(Math.random()-0.5)*0.6;
+  this.vy=(Math.random()-0.5)*0.6;
+  this.origVx=this.vx;
+  this.origVy=this.vy;
+}
+
+Node.prototype.update=function(){
+  if(mouse.x !== null && mouse.y !== null){
+    const dx = mouse.x - this.x;
+    const dy = mouse.y - this.y;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+    if(dist < 200){
+      const force = (200 - dist) / 200 * 0.15;
+      this.vx += dx / dist * force;
+      this.vy += dy / dist * force;
+    }
+  }
+  this.vx += (this.origVx - this.vx) * 0.01;
+  this.vy += (this.origVy - this.vy) * 0.01;
+  this.x += this.vx;
+  this.y += this.vy;
+  if(this.x<0||this.x>w) this.vx*=-1;
+  if(this.y<0||this.y>h) this.vy*=-1;
+};
+
+function init(){
+  nodes=[];
+  for(let i=0;i<80;i++) nodes.push(new Node());
+}
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  for(let n of nodes){
+    n.update();
+    ctx.beginPath();
+    ctx.arc(n.x,n.y,1.5,0,Math.PI*2);
+    ctx.fillStyle="rgba(0,180,255,0.7)";
+    ctx.fill();
+  }
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      let dx=nodes[i].x-nodes[j].x;
+      let dy=nodes[i].y-nodes[j].y;
+      let d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,180,255,${1-d/130})`;
+        ctx.lineWidth=1;
+        ctx.moveTo(nodes[i].x,nodes[i].y);
+        ctx.lineTo(nodes[j].x,nodes[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+init();
+draw();
+</script>
+</body>
+</html>
